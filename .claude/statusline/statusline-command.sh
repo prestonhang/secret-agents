@@ -9,7 +9,7 @@
 # a space, or by " · " when a "," comes before the part. Empty parts disappear along with
 # their separator. Each part is a part_<name> function below.
 LINES=(
-  "model | context | dir project | worktree venv node | git lines"
+  "model | context | dir project | worktree , git lines | venv node"
   "limit_5h"
   "limit_7d"
   "time , cost , effort , style vim , version"
@@ -22,11 +22,11 @@ BAR_WIDTH=20                  # usage bar cells
 BURN_AFTER_SECS=300           # show $/h only after this long, when it has settled
 PROJECT_AFTER_PCT=5           # skip the usage projection until this % of the window has passed
 
-ICON_TIME="⏱" ICON_THINK="💭" ICON_PROJECT="⌂" ICON_WORKTREE="⎇" ICON_VENV="🐍" ICON_NODE="⬢"
+ICON_TIME="⏱" ICON_THINK="💭" ICON_PROJECT="⌂" ICON_WORKTREE="⎇" ICON_NODE="⬢"
 
 RST=$'\033[0m'; DIM=$'\033[2m'
 RED=$'\033[31m'; GRN=$'\033[32m'; YEL=$'\033[33m'; ORG=$'\033[38;5;208m'
-MAG=$'\033[35m'; CYN=$'\033[36m'; BLU=$'\033[34m'; FGRN=$'\033[38;5;71m'
+MAG=$'\033[35m'; CYN=$'\033[36m'; BLU=$'\033[34m'; FGRN=$'\033[38;5;71m'; SKY=$'\033[38;5;75m'
 TRACK=$'\033[48;5;237m'              # bar track: gray background behind the fill
 MARK=$'\033[38;5;252;48;5;237m'      # time marker on the empty track
 MARKFILL=$'\033[38;5;252m'           # time marker inside the fill
@@ -203,12 +203,12 @@ part_git() { # (branch *changed +staged ≡stashes ↑ahead ↓behind)
   [ "$changed" -gt 0 ] && g+=" ${RED}*${changed}${RST}"
   [ "$staged" -gt 0 ]  && g+=" ${GRN}+${staged}${RST}"
   [ "$stash" -gt 0 ]   && g+=" ${CYN}≡${stash}${RST}"
-  [ "$ahead" -gt 0 ]   && g+=" ${GRN}↑${ahead}${RST}"
+  [ "$ahead" -gt 0 ]   && g+=" ${SKY}↑${ahead}${RST}"
   [ "$behind" -gt 0 ]  && g+=" ${RED}↓${behind}${RST}"
   P="${DIM}(${RST}${g}${DIM})${RST}"
 }
 
-part_venv() { [ -n "$VIRTUAL_ENV" ] && P="${CYN}${ICON_VENV}${VIRTUAL_ENV##*/}${RST}"; }
+part_venv() { [ -n "$VIRTUAL_ENV" ] && P="${DIM}venv${RST} ${CYN}${VIRTUAL_ENV##*/}${RST}"; }
 
 part_node() { # only runs node in folders with a package.json
   [ -f "$cwd/package.json" ] && command -v node >/dev/null && P="${GRN}${ICON_NODE}$(node -v 2>/dev/null)${RST}"

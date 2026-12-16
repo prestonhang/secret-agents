@@ -3,7 +3,7 @@
 A four-line status line for Claude Code.
 
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x 🐍.venv | (main *3 +1 ≡1 ↑2 ↓1) +120 -30
+Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x · (feature-x *3 +1 ≡1 ↑2 ↓1) +120 -30 | venv .venv
 5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
 ⏱ 1h12m @10:42PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
@@ -15,8 +15,9 @@ Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x 🐍.
 - **Model**, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue. Suffixes like `(1M context)` are dropped, since the context size shows it.
 - **Context usage** as `NN% (Xk/Nk)`, with large windows shown as `1M`. The percent is colored by how close it is to auto-compact: green, then yellow within 20 points, orange within 10, and red within 5 or compacting. Claude Code doesn't send the compact point, so the script estimates it as the window minus `COMPACT_BUFFER_TOKENS` (45k, about 77% of a 200k window). Check the buffer in `/context` and adjust if needed; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is used instead when set.
 - **Location**: the path from the folder the session started in down to the current folder, like `Projects/secret-agents/.claude`. Outside that folder, the last two folders of the current directory (`~` for home), plus `⌂ project` in orange.
-- **Environment**: `⎇ name` when in a git worktree, `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
-- **Git**: `(branch *changed +staged ≡stashes ↑ahead ↓behind)`, where `*N` counts changed or untracked files, `+N` staged files, `≡N` stashes, and the arrows commits ahead of and behind the upstream. Only nonzero counts show. Then the lines changed this session (`+added -removed`, hidden until something changes).
+- **Worktree**: `⎇ name` before the git info when in a git worktree.
+- **Git**: `(branch *changed +staged ≡stashes ↑ahead ↓behind)`: branch in yellow, `*N` changed or untracked files in red, `+N` staged files in green, `≡N` stashes in cyan, `↑N` commits ahead of the upstream in blue and `↓N` behind in red. Only nonzero counts show. Then the lines changed this session (`+added -removed`, hidden until something changes).
+- **Environment**, at the end: `venv name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
 
 **Lines 2–3**
 - Bars for the 5-hour and 7-day usage limits on a gray track: green below 70%, yellow from 70%, orange from 80%, red from 90%. They fill in eighths of a cell, so they move about every 0.6%.
