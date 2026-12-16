@@ -109,9 +109,16 @@ bar() { # label pct resets_at fmt window_secs
   [ -z "$p" ] && return
   local pi; pi=$(printf '%.0f' "$p")
   local c; c=$(pct_color "$pi")
-  local w=20 filled=$((pi*20/100)); [ $filled -gt $w ] && filled=$w
-  local b="" i
-  for ((i=0;i<w;i++)); do [ $i -lt $filled ] && b+="█" || b+="░"; done
+  # 20 cells x 8 eighths: each step is 0.625%, so small changes still move the bar
+  local w=20 eighths
+  eighths=$(awk -v p="$p" 'BEGIN{e=int(p*160/100+0.5); if(e>160)e=160; if(p>0&&e<1)e=1; print e}')
+  local full=$((eighths/8)) part=$((eighths%8)) b="" i
+  local parts=("" "▏" "▎" "▍" "▌" "▋" "▊" "▉")
+  for ((i=0;i<full;i++)); do b+="█"; done
+  if [ $full -lt $w ]; then
+    b+="${parts[$part]:-}"; [ $part -gt 0 ] && i=$((full+1)) || i=$full
+    for ((;i<w;i++)); do b+="░"; done
+  fi
   local r=""
   [ -n "$rs" ] && r=" ${DIM}resets $(date -r "$rs" "+$fmt" 2>/dev/null)${RST}"
   # Pace: time until 100% at current rate vs. time until reset
