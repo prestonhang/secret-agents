@@ -10,7 +10,8 @@ case "$1" in
   done)       sound=Funk   banner=0 banner_sound=0 ;;
   *) exit 0 ;;
 esac
-play() { [ -n "$sound" ] && afplay "/System/Library/Sounds/$sound.aiff" >/dev/null 2>&1; }
+# The sound runs in the background so the hook returns at once: Claude Code shows a Ghostty banner only after it exits.
+play() { [ -n "$sound" ] && afplay "/System/Library/Sounds/$sound.aiff" </dev/null >/dev/null 2>&1 & }
 [ "$banner" = 1 ] || { play; exit 0; }
 
 app=${__CFBundleIdentifier:-}
