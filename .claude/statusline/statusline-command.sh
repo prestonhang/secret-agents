@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Code status line. Reads Claude Code's session JSON on stdin, prints 3 lines.
+# Claude Code status line. Reads Claude Code's session JSON on stdin, prints one line per LINES entry.
 # Speed: 2 processes per refresh (jq, plus git status inside a repo); everything else is
 # bash builtins. Keep it that way: each extra $(command) costs about 1 ms.
 
@@ -20,6 +20,7 @@ USAGE_CUTOFFS="70 80 90"      # usage % where color turns yellow, orange, red
 CONTEXT_ROOM_CUTOFFS="20 10 5" # points left before auto-compact where it turns yellow, orange, red
 BAR_WIDTH=20                  # usage bar cells
 BURN_AFTER_SECS=300           # show $/h only after this long, when it has settled
+PROJECT_AFTER_PCT=5           # skip the usage projection until this % of the window has passed
 
 ICON_TIME="⏱" ICON_THINK="💭" ICON_PROJECT="⌂" ICON_WORKTREE="⎇" ICON_VENV="🐍" ICON_NODE="⬢"
 
@@ -151,12 +152,11 @@ part_context() {
 }
 
 part_dir() { # session folder down to the current folder; outside it, the last two folders
-  local d rel p parent
-  case "$cwd" in
-    "$proj_dir"|"$proj_dir"/*) [ -n "$proj_dir" ] || { cwd_short; return; }
-      d="${proj_dir##*/}${cwd#"$proj_dir"}"; [ "$proj_dir" = / ] && d=$cwd
-      P="${BLU}${d}${RST}"; return ;;
-  esac
+  if [ -n "$proj_dir" ] && [ "$proj_dir" != / ]; then
+    case "$cwd" in
+      "$proj_dir"|"$proj_dir"/*) P="${BLU}${proj_dir##*/}${cwd#"$proj_dir"}${RST}"; return ;;
+    esac
+  fi
   cwd_short
 }
 
@@ -280,10 +280,10 @@ bar() {
     r=" ${DIM}resets in ${cd} ${clk}${RST}"
   fi
 
-  # Projection: usage at reset if the current rate holds; skipped in the first 5% of the window
+  # Projection: usage at reset if the current rate holds; skipped early in the window
   if [ "$pi" -ge 100 ]; then
     r+="${RED}· limit reached${RST}"
-  elif [ "$mark" -ge 0 ] && [ $((elapsed * 20)) -ge "$win" ] && [ "$pi" -gt 0 ]; then
+  elif [ "$mark" -ge 0 ] && [ $((elapsed * 100)) -ge $((win * PROJECT_AFTER_PCT)) ] && [ "$pi" -gt 0 ]; then
     local proj=$(( pi * win / elapsed ))
     if [ $proj -ge 100 ]; then
       dur_fmt $(( (100-pi) * elapsed / pi ))
@@ -306,7 +306,9 @@ for spec in "${LINES[@]}"; do
     case "$tok" in
       ",") join=$DOT ;;
       "|") [ -n "$group" ] && line+="${line:+$SEP}$group"; group="" join=" " ;;
-      *)   P=""; "part_$tok"
+      *)   P=""
+           if declare -F "part_$tok" >/dev/null; then "part_$tok"
+           else P="${RED}?${tok}${RST}"; fi  # unknown part name in LINES
            [ -n "$P" ] && group+="${group:+$join}$P"
            join=" " ;;
     esac
