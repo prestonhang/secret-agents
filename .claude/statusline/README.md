@@ -22,23 +22,57 @@ Opus 5.5 | 29% (290k/1M) | Projects/secret-agents (main ↑2) +96 -1
 
 ## What it shows
 
-**Line 1**
-- **Model**, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue. Suffixes like `(1M context)` are dropped, since the context size shows it.
-- **Context usage** as `NN% (Xk/Nk)`, with large windows shown as `1M`. The percent is colored by how close it is to auto-compact: green, then yellow within 20 points, orange within 10, and red within 5 or compacting. Claude Code doesn't send the compact point, so the script estimates it as the window minus `COMPACT_BUFFER_TOKENS` (45k, about 77% of a 200k window). Check the buffer in `/context` and adjust if needed; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is used instead when set.
-- **Location**: the path from the folder the session started in down to the current folder, like `Projects/secret-agents/.claude`. Outside that folder, the last two folders of the current directory (`~` for home), plus `⌂ project` in orange.
-- **Worktree**: `⎇ name` before the git info when in a git worktree.
-- **Git**: `(branch *changed +staged ≡stashes ↑ahead ↓behind)`: branch in yellow, `*N` changed or untracked files in red, `+N` staged files in green, `≡N` stashes in cyan, `↑N` commits ahead of the upstream in blue and `↓N` behind in red. Only nonzero counts show. Then the lines changed this session (`+added -removed`, hidden until something changes).
-- **Environment**, at the end: `venv name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
+Parts are listed left to right, in the order they appear in the full example above. `|` separates groups and `·` separates parts within a group. A part with nothing to show disappears along with its separator.
 
-**Lines 2–3**
-- Bars for the 5-hour and 7-day usage limits on a gray track: green below 70%, yellow from 70%, orange from 80%, red from 90%. They fill in eighths of a cell, so they move about every 0.6%.
-- A light `│` marks how far through the window you are. If the fill is past it, you're using the limit faster than time is passing.
-- Each bar shows a countdown to the reset and the reset clock time.
-- A projection of usage at reset if the current rate holds (`~74% by reset`), or in red, `limit in ~X at this pace` if you'd run out first.
-- Until Claude Code sends usage-limit data (normally after the first reply), the bars show empty with `waiting for usage data`, so the status line keeps the same height.
+### Line 1: what's running and where
 
-**Line 4**
-- **Session**: elapsed time and `@time` the line was last drawn (it only redraws after activity), cost with the burn rate per hour (after the first 5 minutes), effort level with 💭 when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), and the Claude Code version.
+```
+Opus 5.5 | 41% (82k/200k) | my-app-feature/src | ⎇ my-app-feature · (feature *1 +1 ≡1 ↑2 ↓1) +120 -30 | venv .venv
+```
+
+| Part | Example | What it means |
+|---|---|---|
+| Model | `Opus 5.5` | Current model, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue. Suffixes like `(1M context)` are dropped, since the context size shows it. |
+| Context | `41% (82k/200k)` | Context used, then tokens used out of the window (`1M` for large windows). The percent is colored by how close it is to auto-compact: green, then yellow within 20 points, orange within 10, red within 5 or compacting. See the note below. |
+| Folder | `my-app-feature/src` | Path from the folder the session started in down to the current folder. If Claude is working outside the starting folder, it shows the last two folders (`~` for home) plus an orange `⌂ project`. |
+| Worktree | `⎇ my-app-feature` | Shown only in a linked git worktree. |
+| Git | `(feature *1 +1 ≡1 ↑2 ↓1)` | Branch (yellow), then only the nonzero counts: `*` changed or untracked files (red), `+` staged files (green), `≡` stashes (cyan), `↑` commits ahead of the upstream (blue), `↓` commits behind (red). Hidden outside git. |
+| Lines changed | `+120 -30` | Lines added and removed this session. Hidden until something changes. |
+| Environment | `venv .venv` | Active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`. |
+
+**About the compact estimate:** Claude Code doesn't send the auto-compact point, so the script estimates it as the window minus `COMPACT_BUFFER_TOKENS` (45k, about 77% of a 200k window). Compare it with the buffer `/context` shows and adjust if needed. A numeric `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is used instead when set.
+
+### Lines 2–3: usage limits
+
+```
+5h ████████████          60% resets in 2h30m  (Wed 2:11AM)  · limit in ~1h40m at this pace
+7d ██████████▎  │        51% resets in 2d4h   (Fri 4:28AM)  · ~74% by reset
+```
+
+| Part | Example | What it means |
+|---|---|---|
+| Label | `5h`, `7d` | The 5-hour and 7-day usage limits. |
+| Bar | `██████████▎  │` | Usage on a gray track, filling in eighths of a cell (about every 0.6%). The light `│` marks how far through the window you are; fill past it means you're using the limit faster than time is passing. |
+| Percent | `51%` | Usage so far. The bar and percent are green below 70%, yellow from 70%, orange from 80%, red from 90%. |
+| Countdown | `resets in 2d4h` | Time until the limit resets. |
+| Reset time | `(Fri 4:28AM)` | When it resets. |
+| Projection | `~74% by reset` | Usage at reset if the current rate holds, colored like the percent. In red, `limit in ~X at this pace` if you'd run out first, or `limit reached`. Hidden for the first 5% of the window. |
+
+Columns line up between the two bars. Until Claude Code sends usage data (normally after the first reply), each bar shows empty with `--% waiting for usage data`, so the height stays fixed.
+
+### Line 4: session
+
+```
+⏱ 1h12m @11:41PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
+```
+
+| Part | Example | What it means |
+|---|---|---|
+| Time | `⏱ 1h12m @11:41PM` | Session length, then when the status line was last drawn. It only redraws after activity, so an old time means the numbers are stale. |
+| Cost | `$1.23 ($1.02/h)` | Session cost, then the burn rate per hour (shown after the first 5 minutes). |
+| Effort | `effort high 💭` | Effort level; 💭 means extended thinking is on. |
+| Style and vim | `style Explanatory [I]` | Output style (hidden when default), then the vim mode: `[N]` normal, `[I]` insert (hidden when vim mode is off). |
+| Version | `v2.1.345` | Claude Code version. |
 
 ## Install
 
