@@ -9,7 +9,7 @@
 # a space, or by " · " when a "," comes before the part. Empty parts disappear along with
 # their separator. Each part is a part_<name> function below.
 LINES=(
-  "model | context | dir project | worktree venv node | branch , files , lines"
+  "model | context | dir project | worktree venv node | git lines"
   "limit_5h"
   "limit_7d"
   "time , cost , effort , style vim , version"
@@ -197,20 +197,15 @@ git_status() { # one git call, parsed once -> $br $ahead $behind $stash $staged 
   [ "$br" = "(detached)" ] && br=$oid
 }
 
-part_branch() { # branch ↑ahead ↓behind
+part_git() { # (branch *changed +staged ≡stashes ↑ahead ↓behind)
   git_status; [ -z "$br" ] && return
-  P="${YEL}${br}${RST}"
-  [ "$ahead" -gt 0 ]  && P+=" ${GRN}↑${ahead}${RST}"
-  [ "$behind" -gt 0 ] && P+=" ${RED}↓${behind}${RST}"
-}
-
-part_files() { # *changed +staged ≡stashes; hidden when the tree is clean
-  git_status; [ -z "$br" ] && return
-  local f=""
-  [ "$changed" -gt 0 ] && f="${RED}*${changed}${RST}"
-  [ "$staged" -gt 0 ]  && f+="${f:+ }${GRN}+${staged}${RST}"
-  [ "$stash" -gt 0 ]   && f+="${f:+ }${CYN}≡${stash}${RST}"
-  P=$f
+  local g="${YEL}${br}${RST}"
+  [ "$changed" -gt 0 ] && g+=" ${RED}*${changed}${RST}"
+  [ "$staged" -gt 0 ]  && g+=" ${GRN}+${staged}${RST}"
+  [ "$stash" -gt 0 ]   && g+=" ${CYN}≡${stash}${RST}"
+  [ "$ahead" -gt 0 ]   && g+=" ${GRN}↑${ahead}${RST}"
+  [ "$behind" -gt 0 ]  && g+=" ${RED}↓${behind}${RST}"
+  P="${DIM}(${RST}${g}${DIM})${RST}"
 }
 
 part_venv() { [ -n "$VIRTUAL_ENV" ] && P="${CYN}${ICON_VENV}${VIRTUAL_ENV##*/}${RST}"; }

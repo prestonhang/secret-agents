@@ -3,7 +3,7 @@
 A four-line status line for Claude Code.
 
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x 🐍.venv | main ↑2 · *3 +1 ≡1 · +120 -30
+Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x 🐍.venv | (main *3 +1 ≡1 ↑2 ↓1) +120 -30
 5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
 ⏱ 1h12m @10:42PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
@@ -16,7 +16,7 @@ Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x 🐍.
 - **Context usage** as `NN% (Xk/Nk)`, with large windows shown as `1M`. The percent is colored by how close it is to auto-compact: green, then yellow within 20 points, orange within 10, and red within 5 or compacting. Claude Code doesn't send the compact point, so the script estimates it as the window minus `COMPACT_BUFFER_TOKENS` (45k, about 77% of a 200k window). Check the buffer in `/context` and adjust if needed; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is used instead when set.
 - **Location**: the path from the folder the session started in down to the current folder, like `Projects/secret-agents/.claude`. Outside that folder, the last two folders of the current directory (`~` for home), plus `⌂ project` in orange.
 - **Environment**: `⎇ name` when in a git worktree, `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
-- **Git**: the branch with `↑N` commits ahead and `↓N` behind the upstream, then `·` and the file state: `*N` changed or untracked files, `+N` staged files, `≡N` stashes (hidden when clean). Then `·` and the lines changed this session (`+added -removed`, hidden until something changes).
+- **Git**: `(branch *changed +staged ≡stashes ↑ahead ↓behind)`, where `*N` counts changed or untracked files, `+N` staged files, `≡N` stashes, and the arrows commits ahead of and behind the upstream. Only nonzero counts show. Then the lines changed this session (`+added -removed`, hidden until something changes).
 
 **Lines 2–3**
 - Bars for the 5-hour and 7-day usage limits on a gray track: green below 70%, yellow from 70%, orange from 80%, red from 90%. They fill in eighths of a cell, so they move about every 0.6%.
@@ -72,12 +72,12 @@ Everything you'd tweak is in the **Settings** block at the top of the script.
 
 ```sh
 LINES=(
-  "dir branch | model , version"
+  "dir git | model , version"
   "limit_7d"
 )
 ```
 
-Available parts: `model`, `context`, `dir`, `project`, `worktree`, `venv`, `node`, `branch`, `files`, `lines`, `time`, `cost`, `effort`, `style`, `vim`, `version`, `limit_5h`, `limit_7d`. To add your own, write a `part_<name>` function that sets `$P` (leave it empty to hide the part) and add `<name>` to `LINES`.
+Available parts: `model`, `context`, `dir`, `project`, `worktree`, `venv`, `node`, `git`, `lines`, `time`, `cost`, `effort`, `style`, `vim`, `version`, `limit_5h`, `limit_7d`. To add your own, write a `part_<name>` function that sets `$P` (leave it empty to hide the part) and add `<name>` to `LINES`.
 
 **Other settings:**
 - `COMPACT_BUFFER_TOKENS`: the estimated auto-compact reserve (compare with `/context`).
