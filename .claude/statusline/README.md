@@ -4,9 +4,9 @@ A four-line status line for Claude Code.
 
 ```
 Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2) +120 -30
-🐍.venv | ⏱ 1h12m @10:42PM $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
 5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
+🐍.venv | ⏱ 1h12m @10:42PM $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
 ```
 
 ## What it shows
@@ -19,17 +19,17 @@ Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2)
   - `↑N` commits ahead and `↓N` commits behind the upstream branch
 - **Lines changed** in the session (`+added -removed`, hidden until something changes).
 
-**Line 2**
-- **Environment**: `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
-- `⎇ name` when in a git worktree.
-- **Session**: elapsed time, `@time` the line was last drawn (it only redraws after activity), cost, burn rate per hour (after the first 5 minutes), effort level with 💭 when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), and the Claude Code version.
-
-**Lines 3–4**
+**Lines 2–3**
 - Bars for the 5-hour and 7-day usage limits on a gray track: green below 70%, yellow from 70%, orange from 80%, red from 90%. They fill in eighths of a cell, so they move about every 0.6%.
 - A light `│` marks how far through the window you are. If the fill is past it, you're using the limit faster than time is passing.
 - Each bar shows a countdown to the reset and the reset clock time.
 - A projection of usage at reset if the current rate holds (`~74% by reset`), or in red, `limit in ~X at this pace` if you'd run out first.
 - Until Claude Code sends usage-limit data (normally after the first reply), the bars show empty with `waiting for usage data`, so the status line keeps the same height.
+
+**Line 4**
+- **Environment**: `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
+- `⎇ name` when in a git worktree.
+- **Session**: elapsed time, `@time` the line was last drawn (it only redraws after activity), cost, burn rate per hour (after the first 5 minutes), effort level with 💭 when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), and the Claude Code version.
 
 ## Install
 

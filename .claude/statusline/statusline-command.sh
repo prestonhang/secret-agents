@@ -10,9 +10,9 @@
 # their separator. Each part is a part_<name> function below.
 LINES=(
   "model | context | dir project git lines"
-  "venv node worktree | time cost , effort , style vim , version"
   "limit_5h"
   "limit_7d"
+  "venv node worktree | time cost , effort , style vim , version"
 )
 
 COMPACT_BUFFER_TOKENS=45000   # estimated auto-compact reserve; compare with /context
