@@ -7,6 +7,7 @@ RST=$'\033[0m'; DIM=$'\033[2m'
 RED=$'\033[31m'; GRN=$'\033[32m'; YEL=$'\033[33m'; ORG=$'\033[38;5;208m'
 MAG=$'\033[35m'; CYN=$'\033[36m'; BLU=$'\033[34m'; FGRN=$'\033[38;5;71m'
 SEP=" ${DIM}|${RST} "
+TRACK=$'\033[48;5;237m'  # bar track: gray background behind the fill
 
 # pct -> color (faint green <70, yellow >=70, orange >=80, red >=90)
 pct_color() {
@@ -117,7 +118,7 @@ bar() { # label pct resets_at fmt window_secs
   for ((i=0;i<full;i++)); do b+="█"; done
   if [ $full -lt $w ]; then
     b+="${parts[$part]:-}"; [ $part -gt 0 ] && i=$((full+1)) || i=$full
-    for ((;i<w;i++)); do b+="░"; done
+    for ((;i<w;i++)); do b+=" "; done
   fi
   local r=""
   [ -n "$rs" ] && r=" ${DIM}resets $(date -r "$rs" "+$fmt" 2>/dev/null)${RST}"
@@ -132,7 +133,7 @@ bar() { # label pct resets_at fmt window_secs
       else r="$r ${DIM}· on pace${RST}"; fi
     fi
   fi
-  printf '%s %s%s%s %s%3s%%%s%s\n' "$label" "$c" "$b" "$RST" "$c" "$pi" "$RST" "$r"
+  printf '%s %s%s%s %s%3s%%%s%s\n' "$label" "$c$TRACK" "$b" "$RST" "$c" "$pi" "$RST" "$r"
 }
 bar "5h" "$(j '.rate_limits.five_hour.used_percentage // empty')" "$(j '.rate_limits.five_hour.resets_at // empty')" "%-I:%M%p" 18000
 bar "7d" "$(j '.rate_limits.seven_day.used_percentage // empty')" "$(j '.rate_limits.seven_day.resets_at // empty')" "%a %-I:%M%p"
