@@ -50,5 +50,6 @@
         ]
       }
     ]
-  }
+  },
+  "preferredNotifChannel": "notifications_disabled"
 }
