@@ -30,7 +30,7 @@ Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -
 Requires `jq` and `git`.
 
 ```sh
-cp statusline/statusline-command.sh ~/.claude/statusline-command.sh
+cp .claude/statusline/statusline-command.sh ~/.claude/statusline-command.sh
 ```
 
 Then add this to `~/.claude/settings.json`:
@@ -49,5 +49,5 @@ Then add this to `~/.claude/settings.json`:
 
 ```sh
 echo '{"model":{"display_name":"Opus 5.5"},"workspace":{"current_dir":"'"$PWD"'"},"context_window":{"used_percentage":75,"context_window_size":200000,"total_input_tokens":150000}}' \
-  | bash statusline/statusline-command.sh
+  | bash .claude/statusline/statusline-command.sh
 ```
