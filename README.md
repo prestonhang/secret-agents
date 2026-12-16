@@ -7,9 +7,8 @@ This is where my agentic workflow setup and discoveries go: configs, scripts, pr
 | Path | What's in it |
 | --- | --- |
 | [`.claude/install.sh`](.claude/install.sh) | Links everything below into `~/.claude`, so this repo is the source of truth |
-| [`.claude/user/settings.json`](.claude/user/settings.json) | Global Claude Code settings: plugins, theme, status line, hooks |
+| [`.claude/user/settings.json`](.claude/user/settings.json) | Global Claude Code settings: plugins, theme, status line |
 | [`.claude/user/CLAUDE.md`](.claude/user/CLAUDE.md) | Global instructions Claude follows in every session |
-| [`.claude/user/hooks/notify.sh`](.claude/user/hooks/notify.sh) | Desktop notification when Claude needs you or has finished: through Ghostty when running in it, otherwise AppleScript |
 | [`.claude/statusline/`](.claude/statusline/) | A custom Claude Code status line covering model, context, git, cost and usage limits |
 
 ## Install
@@ -19,9 +18,13 @@ This is where my agentic workflow setup and discoveries go: configs, scripts, pr
 .claude/install.sh --check   # report which links are in place; changes nothing
 ```
 
-Backups go to `~/.claude/secret-agents-backups/<date>/`. After installing, restart Claude Code (or open `/hooks` once) so it picks up new hooks.
+Backups go to `~/.claude/secret-agents-backups/<date>/`.
 
 Some Claude Code commands, like `/config` or `/plugin`, write to `settings.json`. If one replaces the link with a regular file, `--check` reports it. Copy any new settings into `.claude/user/settings.json`, then run the install again.
+
+## Notifications
+
+No setup needed in Ghostty: Claude Code sends desktop notifications natively when it finishes a task or waits for a permission prompt while you're away from the terminal. Allow Ghostty in System Settings → Notifications. For other terminals, see [Claude Code's terminal docs](https://code.claude.com/docs/en/terminal-config).
 
 ## Conventions
 
