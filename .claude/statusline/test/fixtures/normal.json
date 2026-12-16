@@ -1,0 +1,6 @@
+{"session_name":"refactor-auth-flow","version":"2.1.345","model":{"id":"claude-opus-5-5","display_name":"Opus 5.5"},
+ "effort":{"level":"high"},"thinking":{"enabled":true},"output_style":{"name":"default"},
+ "workspace":{"current_dir":"@REPO@","project_dir":"@REPO@"},
+ "cost":{"total_cost_usd":1.23,"total_duration_ms":4320000,"total_lines_added":120,"total_lines_removed":30},
+ "context_window":{"used_percentage":41,"context_window_size":200000},
+ "rate_limits":{"five_hour":{"used_percentage":60,"resets_in":9000},"seven_day":{"used_percentage":51,"resets_in":190000}}}

@@ -4,7 +4,7 @@ input=$(cat)
 
 # Defaults in case the input is missing or malformed
 model="?" model_id="" ctx_pct="" ctx_size=0 cwd="" proj_dir="" dur_ms=0 cost=0 add=0 del=0
-wt="" eff="" ver="" os_name="" vim="" rl5_pct="" rl5_reset="" rl7_pct="" rl7_reset=""
+wt="" eff="" think="" sname="" ver="" os_name="" vim="" rl5_pct="" rl5_reset="" rl7_pct="" rl7_reset=""
 
 # Read every field in one jq pass
 eval "$(jq -r '
@@ -21,6 +21,8 @@ eval "$(jq -r '
   "del=\(.cost.total_lines_removed // 0 | s)",
   "wt=\(.worktree.name // .workspace.git_worktree // "" | s)",
   "eff=\(.effort.level // "" | s)",
+  "think=\(.thinking.enabled // "" | s)",
+  "sname=\(.session_name // "" | s)",
   "ver=\(.version // "" | s)",
   "os_name=\(.output_style.name // "" | s)",
   "vim=\(.vim.mode // "" | s)",
@@ -63,6 +65,7 @@ case "$(printf '%s %s' "$model_id" "$model" | tr 'A-Z' 'a-z')" in
   *haiku*)  mc=$GRN ;;
   *)        mc=$BLU ;;
 esac
+model=${model% (*)}  # drop suffixes like "(1M context)"; the context size already shows it
 out="${mc}${model}${RST}"
 
 # Context usage, colored by distance to auto-compact (red = compacting or about to).
@@ -142,14 +145,21 @@ fi
 [ -n "$wt" ] && loc="$loc ${MAG}⎇ ${wt}${RST}"
 out="$out$SEP$loc"
 
-# Session: time, cost, burn rate (after 5 min, when it has settled), effort, style, vim
+# Session: time, cost, burn rate (after 5 min, when it has settled), effort/thinking, style, vim, version, name
 dur_s=$(( ${dur_ms:-0} / 1000 ))
 # "@time" = when these numbers were drawn; the line only redraws after activity
 tail="${DIM}⏱ $(dur_fmt "$dur_s") @$(date '+%-I:%M%p')${RST} $(printf '$%.2f' "$cost")"
 [ "$dur_s" -ge 300 ] && tail="$tail ${DIM}($(awk -v c="$cost" -v s="$dur_s" 'BEGIN{printf "$%.2f/h", c*3600/s}'))${RST}"
-[ -n "$eff" ] && tail="$tail${DOT}${DIM}effort${RST} $eff"
+if [ -n "$eff" ]; then
+  tail="$tail${DOT}${DIM}effort${RST} $eff"
+  [ "$think" = true ] && tail="$tail${DIM}+thinking${RST}"
+elif [ "$think" = true ]; then
+  tail="$tail${DOT}${DIM}thinking${RST}"
+fi
 [ -n "$os_name" ] && [ "$os_name" != "default" ] && tail="$tail${DOT}${DIM}style${RST} ${os_name}"
 case "$vim" in NORMAL) tail="$tail ${BLU}[N]${RST}" ;; INSERT) tail="$tail ${GRN}[I]${RST}" ;; esac
+[ -n "$ver" ] && tail="$tail${DOT}${DIM}v${ver}${RST}"
+[ -n "$sname" ] && tail="$tail${DOT}${DIM}$(n=$sname; [ ${#n} -gt 28 ] && n="${n:0:27}…"; printf '%s' "$n")${RST}"
 out="$out$SEP$tail"
 
 printf '%s\n' "$out"
@@ -157,7 +167,11 @@ printf '%s\n' "$out"
 # Progress bars
 bar() { # label pct resets_at clock_fmt window_secs
   local label=$1 p=$2 rs=$3 fmt=$4 win=$5
-  [ -z "$p" ] && return
+  # No data yet (normally until the first reply): draw an empty bar so the height stays fixed
+  if [ -z "$p" ]; then
+    printf '%s %s%*s%s %s --%%%s %swaiting for usage data%s\n' "$label" "$TRACK" 20 "" "$RST" "$DIM" "$RST" "$DIM" "$RST"
+    return
+  fi
   local pi; pi=$(printf '%.0f' "$p")
   local c; c=$(pct_color "$pi")
   local now; now=$(date +%s)
@@ -213,5 +227,3 @@ bar() { # label pct resets_at clock_fmt window_secs
 bar "5h" "$rl5_pct" "$rl5_reset" "%a %-I:%M%p" 18000
 bar "7d" "$rl7_pct" "$rl7_reset" "%a %-I:%M%p" 604800
 
-# Claude Code version, below the bars
-[ -n "$ver" ] && printf '%sClaude Code v%s%s\n' "$DIM" "$ver" "$RST"

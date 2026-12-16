@@ -1,0 +1,3 @@
+{"model":{"display_name":"Sonnet 5.5"},"workspace":{"current_dir":"@REPO@"},
+ "context_window":{"used_percentage":74,"context_window_size":200000},
+ "rate_limits":{"five_hour":{"used_percentage":100,"resets_in":3000},"seven_day":{"used_percentage":91,"resets_in":100000}}}

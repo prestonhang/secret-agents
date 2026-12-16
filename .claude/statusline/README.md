@@ -3,31 +3,29 @@
 A three-line status line for Claude Code.
 
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1 ↑2) 🐍.venv +120 -30 | ⏱ 1h12m @10:42PM $1.23 ($1.02/h) · effort high · style Explanatory [I]
+Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1 ↑2) 🐍.venv +120 -30 | ⏱ 1h12m @10:42PM $1.23 ($1.02/h) · effort high+thinking · style Explanatory [I] · v2.1.345 · refactor-auth-flow
 5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
-Claude Code v2.1.345
 ```
 
 ## What it shows
 
 **Line 1**
-- **Model**, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue.
+- **Model**, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue. Suffixes like `(1M context)` are dropped, since the context size shows it.
 - **Context usage** as `NN% (Xk/Nk)`, with large windows shown as `1M`. The percent is colored by how close it is to auto-compact: green, then yellow within 20 points, orange within 10, and red within 5 or compacting. Claude Code doesn't send the compact point, so the script estimates it as the window minus `COMPACT_BUFFER_TOKENS` (45k, about 77% of a 200k window). Check the buffer in `/context` and adjust if needed; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is used instead when set.
 - **Location**: the last two folders of the current directory (`~` for home). If Claude is working outside the project folder, `⌂ project` shows in orange. Then the git branch with:
   - `*N` changed or untracked files, `+N` staged files, `≡N` stashes
   - `↑N` commits ahead and `↓N` commits behind the upstream branch
 - **Environment**: `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
 - **Lines changed** in the session (`+added -removed`, hidden until something changes), and `⎇ name` when in a git worktree.
-- **Session**: elapsed time, `@time` the line was last drawn (it only redraws after activity), cost, burn rate per hour (after the first 5 minutes), effort level, output style (hidden when default), and the vim mode (`[N]`/`[I]`).
+- **Session**: elapsed time, `@time` the line was last drawn (it only redraws after activity), cost, burn rate per hour (after the first 5 minutes), effort level with `+thinking` when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), the Claude Code version, and the session name (shortened to 28 characters).
 
 **Lines 2–3**
 - Bars for the 5-hour and 7-day usage limits on a gray track: green below 70%, yellow from 70%, orange from 80%, red from 90%. They fill in eighths of a cell, so they move about every 0.6%.
 - A light `│` marks how far through the window you are. If the fill is past it, you're using the limit faster than time is passing.
 - Each bar shows a countdown to the reset and the reset clock time.
 - A projection of usage at reset if the current rate holds (`~74% by reset`), or in red, `limit in ~X at this pace` if you'd run out first.
-- These bars only appear once Claude Code sends usage-limit data, normally after the first reply.
-- The Claude Code version goes on the last line.
+- Until Claude Code sends usage-limit data (normally after the first reply), the bars show empty with `waiting for usage data`, so the status line keeps the same height.
 
 ## Install
 
@@ -49,6 +47,17 @@ Then add this to `~/.claude/settings.json`:
   "command": "bash ~/.claude/statusline-command.sh"
 }
 ```
+
+## Testing
+
+The live status line runs straight from this repo, so a broken edit breaks it right away. Check changes first:
+
+```sh
+.claude/statusline/test.sh      # PASS/FAIL per sample input, with run time
+.claude/statusline/test.sh -v   # also print each rendered status line
+```
+
+It runs the script on each `test/fixtures/*.json` and checks it exits cleanly, prints nothing to stderr, prints exactly 3 lines, and contains each line of the matching `.expect` file (a line starting with `@RED@` must be red). In fixtures, `@REPO@` becomes the repo path and `resets_in` (seconds from now) becomes a real `resets_at`.
 
 ## Customizing
 
