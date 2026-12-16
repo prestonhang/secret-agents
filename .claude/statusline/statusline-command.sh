@@ -4,7 +4,7 @@ input=$(cat)
 
 # Defaults in case the input is missing or malformed
 model="?" model_id="" ctx_pct="" ctx_size=0 cwd="" proj_dir="" dur_ms=0 cost=0 add=0 del=0
-wt="" eff="" think="" sname="" ver="" os_name="" vim="" rl5_pct="" rl5_reset="" rl7_pct="" rl7_reset=""
+wt="" eff="" think="" ver="" os_name="" vim="" rl5_pct="" rl5_reset="" rl7_pct="" rl7_reset=""
 
 # Read every field in one jq pass
 eval "$(jq -r '
@@ -22,7 +22,6 @@ eval "$(jq -r '
   "wt=\(.worktree.name // .workspace.git_worktree // "" | s)",
   "eff=\(.effort.level // "" | s)",
   "think=\(.thinking.enabled // "" | s)",
-  "sname=\(.session_name // "" | s)",
   "ver=\(.version // "" | s)",
   "os_name=\(.output_style.name // "" | s)",
   "vim=\(.vim.mode // "" | s)",
@@ -145,21 +144,20 @@ fi
 [ -n "$wt" ] && loc="$loc ${MAG}⎇ ${wt}${RST}"
 out="$out$SEP$loc"
 
-# Session: time, cost, burn rate (after 5 min, when it has settled), effort/thinking, style, vim, version, name
+# Session: time, cost, burn rate (after 5 min, when it has settled), effort (💭 = extended thinking on), style, vim, version
 dur_s=$(( ${dur_ms:-0} / 1000 ))
 # "@time" = when these numbers were drawn; the line only redraws after activity
 tail="${DIM}⏱ $(dur_fmt "$dur_s") @$(date '+%-I:%M%p')${RST} $(printf '$%.2f' "$cost")"
 [ "$dur_s" -ge 300 ] && tail="$tail ${DIM}($(awk -v c="$cost" -v s="$dur_s" 'BEGIN{printf "$%.2f/h", c*3600/s}'))${RST}"
 if [ -n "$eff" ]; then
   tail="$tail${DOT}${DIM}effort${RST} $eff"
-  [ "$think" = true ] && tail="$tail${DIM}+thinking${RST}"
+  [ "$think" = true ] && tail="$tail 💭"
 elif [ "$think" = true ]; then
-  tail="$tail${DOT}${DIM}thinking${RST}"
+  tail="$tail${DOT}💭"
 fi
 [ -n "$os_name" ] && [ "$os_name" != "default" ] && tail="$tail${DOT}${DIM}style${RST} ${os_name}"
 case "$vim" in NORMAL) tail="$tail ${BLU}[N]${RST}" ;; INSERT) tail="$tail ${GRN}[I]${RST}" ;; esac
 [ -n "$ver" ] && tail="$tail${DOT}${DIM}v${ver}${RST}"
-[ -n "$sname" ] && tail="$tail${DOT}${DIM}$(n=$sname; [ ${#n} -gt 28 ] && n="${n:0:27}…"; printf '%s' "$n")${RST}"
 out="$out$SEP$tail"
 
 printf '%s\n' "$out"

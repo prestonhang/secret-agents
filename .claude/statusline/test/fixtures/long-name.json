@@ -1,4 +1,1 @@
-{"model":{"display_name":"Opus 5.5 (1M context)"},"thinking":{"enabled":true},
- "session_name":"a-very-long-session-name-that-keeps-going-and-going",
- "workspace":{"current_dir":"/tmp","project_dir":"@REPO@"},
- "context_window":{"used_percentage":26,"context_window_size":1000000}}
+{"model": {"display_name": "Opus 5.5 (1M context)"}, "thinking": {"enabled": true}, "workspace": {"current_dir": "/tmp", "project_dir": "@REPO@"}, "context_window": {"used_percentage": 26, "context_window_size": 1000000}}
