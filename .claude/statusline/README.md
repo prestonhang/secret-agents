@@ -59,6 +59,10 @@ The live status line runs straight from this repo, so a broken edit breaks it ri
 
 It runs the script on each `test/fixtures/*.json` and checks it exits cleanly, prints nothing to stderr, prints exactly 3 lines, and contains each line of the matching `.expect` file (a line starting with `@RED@` must be red). In fixtures, `@REPO@` becomes the repo path and `resets_in` (seconds from now) becomes a real `resets_at`.
 
+## Speed
+
+About 13 ms per refresh inside a git repo and 6 ms outside one. Each refresh starts just two processes: `jq`, which reads Claude Code's data and does all the math and date formatting, and `git status` when in a repo. Everything else is plain bash. When editing, avoid adding `$(command)` calls or helpers like `awk`, `date` and `basename`; each costs about 1 ms. In a very large repo, `git status` is the slow part.
+
 ## Customizing
 
 - Colors are defined near the top of the script. The below-70% green is 256-color code `71`; try `77` for brighter or `65` for subtler.
