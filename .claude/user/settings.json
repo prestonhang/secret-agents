@@ -23,7 +23,22 @@
         "hooks": [
           {
             "type": "command",
+            "command": "jq -c '{terminalSequence: (\"\\u001b]777;notify;Claude Code\\(.cwd // \"\" | split(\"/\") | last // \"\" | if . == \"\" then \"\" else \" · \" + . end);\\(.message // \"Needs your attention\" | gsub(\"[;\\u0007\\u001b]\"; \" \"))\\u0007\")}'",
+            "timeout": 5
+          },
+          {
+            "type": "command",
             "command": "afplay /System/Library/Sounds/Sosumi.aiff",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c '{terminalSequence: (\"\\u001b]777;notify;Claude Code\\(.cwd // \"\" | split(\"/\") | last // \"\" | if . == \"\" then \"\" else \" · \" + . end);\\(.message // \"Needs your attention\" | gsub(\"[;\\u0007\\u001b]\"; \" \"))\\u0007\")}'",
             "timeout": 5
           }
         ]
@@ -40,5 +55,6 @@
         ]
       }
     ]
-  }
+  },
+  "preferredNotifChannel": "notifications_disabled"
 }
