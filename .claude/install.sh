@@ -11,6 +11,7 @@ check=0; [ "$1" = "--check" ] && check=1
 LINKS=(
   "user/settings.json:settings.json"
   "user/CLAUDE.md:CLAUDE.md"
+  "user/hooks:hooks"
   "statusline/statusline-command.sh:statusline-command.sh"
 )
 
