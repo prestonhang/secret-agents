@@ -146,17 +146,24 @@ bar() { # label pct resets_at clock_fmt window_secs
 
   local r=""
   if [ -n "$rs" ] && [ "$left" -gt 0 ]; then
-    r=" ${DIM}resets in $(dur_fmt $left) ($(date -r "$rs" "+$fmt" 2>/dev/null))${RST}"
+    # Fixed widths so the countdown, clock and projection line up across bars
+    local cd clk
+    cd=$(printf '%-6s' "$(dur_fmt $left)")
+    clk=$(printf '%-14s' "($(date -r "$rs" "+$fmt" 2>/dev/null))")
+    r=" ${DIM}resets in ${cd} ${clk}${RST}"
   fi
 
   # Projection: usage at reset if the current rate holds
-  if [ "$mark" -ge 0 ] && [ "$elapsed" -ge 300 ] && [ "$pi" -gt 0 ]; then
+  # Skip the first 5% of the window, when there is too little data to project
+  if [ "$pi" -ge 100 ]; then
+    r="$r${RED}· limit reached${RST}"
+  elif [ "$mark" -ge 0 ] && [ $((elapsed * 20)) -ge "$win" ] && [ "$pi" -gt 0 ]; then
     local proj=$(( pi * win / elapsed ))
     if [ $proj -ge 100 ]; then
       local eta=$(( (100-pi) * elapsed / pi ))
-      r="$r ${RED}· limit in ~$(dur_fmt $eta) at this pace${RST}"
+      r="$r${RED}· limit in ~$(dur_fmt $eta) at this pace${RST}"
     else
-      r="$r $(pct_color $proj)· ~${proj}% by reset${RST}"
+      r="$r$(pct_color $proj)· ~${proj}% by reset${RST}"
     fi
   fi
   printf '%s %s%s%s %s%3s%%%s%s\n' "$label" "$c$TRACK" "$b" "$RST" "$c" "$pi" "$RST" "$r"
