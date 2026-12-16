@@ -23,7 +23,7 @@ for fx in "$here"/test/fixtures/*.json; do
   [ $code -ne 0 ] && problems+=("exit code $code")
   [ -s "$here/test/.stderr" ] && problems+=("stderr: $(head -1 "$here/test/.stderr")")
   lines=$(printf '%s\n' "$raw" | wc -l | tr -d ' ')
-  [ "$lines" -ne 3 ] && problems+=("expected 3 lines, got $lines")
+  [ "$lines" -ne 4 ] && problems+=("expected 4 lines, got $lines")
   if [ -f "$here/test/fixtures/$name.expect" ]; then
     while IFS= read -r want; do
       [ -z "$want" ] && continue

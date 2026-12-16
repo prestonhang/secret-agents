@@ -9,7 +9,8 @@
 # a space, or by " · " when a "," comes before the part. Empty parts disappear along with
 # their separator. Each part is a part_<name> function below.
 LINES=(
-  "model | context | dir project git venv node lines worktree | time cost , effort , style vim , version"
+  "model | context | dir project git"
+  "venv node lines worktree | time cost , effort , style vim , version"
   "limit_5h"
   "limit_7d"
 )
@@ -149,7 +150,17 @@ part_context() {
   [ -n "$ctx_tok" ] && P="$P ${DIM}(${ctx_tok})${RST}"
 }
 
-part_dir() { # last two folders, ~ for home
+part_dir() { # session folder down to the current folder; outside it, the last two folders
+  local d rel p parent
+  case "$cwd" in
+    "$proj_dir"|"$proj_dir"/*) [ -n "$proj_dir" ] || { cwd_short; return; }
+      d="${proj_dir##*/}${cwd#"$proj_dir"}"; [ "$proj_dir" = / ] && d=$cwd
+      P="${BLU}${d}${RST}"; return ;;
+  esac
+  cwd_short
+}
+
+cwd_short() { # last two folders of $cwd, ~ for home -> $P
   local d rel p parent
   case "$cwd" in
     "$HOME") d="~" ;;
