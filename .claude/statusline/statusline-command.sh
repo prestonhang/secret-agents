@@ -9,10 +9,10 @@
 # a space, or by " · " when a "," comes before the part. Empty parts disappear along with
 # their separator. Each part is a part_<name> function below.
 LINES=(
-  "model | context | dir project git lines"
+  "model | context | dir project | worktree venv node | branch , files , lines"
   "limit_5h"
   "limit_7d"
-  "venv node worktree | time , cost , effort , style vim , version"
+  "time , cost , effort , style vim , version"
 )
 
 COMPACT_BUFFER_TOKENS=45000   # estimated auto-compact reserve; compare with /context
@@ -177,9 +177,12 @@ part_project() { # project folder, only when Claude is working outside it
     P="${ORG}${ICON_PROJECT} ${proj_dir##*/}${RST}"
 }
 
-part_git() { # (branch *changed +staged ≡stashes ↑ahead ↓behind), one git call
+git_status() { # one git call, parsed once -> $br $ahead $behind $stash $staged $changed
+  [ -n "$git_checked" ] && return
+  git_checked=1 br=""
   find_repo; [ -z "$repo_top" ] && return
-  local l a b br="" oid="" ahead=0 behind=0 stash=0 staged=0 changed=0
+  local l a b oid=""
+  ahead=0 behind=0 stash=0 staged=0 changed=0
   while IFS= read -r l; do
     case "$l" in
       "# branch.oid "*)  oid=${l:13:7} ;;
@@ -191,15 +194,23 @@ part_git() { # (branch *changed +staged ≡stashes ↑ahead ↓behind), one git 
       "u "*|"? "*)       changed=$((changed+1)) ;;
     esac
   done < <(git --no-optional-locks -C "$cwd" status --porcelain=v2 --branch --show-stash 2>/dev/null)
-  [ -z "$br" ] && return
   [ "$br" = "(detached)" ] && br=$oid
-  local g="${YEL}${br}${RST}"
-  [ "$changed" -gt 0 ] && g+="${RED}*${changed}${RST}"
-  [ "$staged" -gt 0 ]  && g+=" ${GRN}+${staged}${RST}"
-  [ "$stash" -gt 0 ]   && g+=" ${CYN}≡${stash}${RST}"
-  [ "$ahead" -gt 0 ]   && g+=" ${GRN}↑${ahead}${RST}"
-  [ "$behind" -gt 0 ]  && g+=" ${RED}↓${behind}${RST}"
-  P="${DIM}(${RST}${g}${DIM})${RST}"
+}
+
+part_branch() { # branch ↑ahead ↓behind
+  git_status; [ -z "$br" ] && return
+  P="${YEL}${br}${RST}"
+  [ "$ahead" -gt 0 ]  && P+=" ${GRN}↑${ahead}${RST}"
+  [ "$behind" -gt 0 ] && P+=" ${RED}↓${behind}${RST}"
+}
+
+part_files() { # *changed +staged ≡stashes; hidden when the tree is clean
+  git_status; [ -z "$br" ] && return
+  local f=""
+  [ "$changed" -gt 0 ] && f="${RED}*${changed}${RST}"
+  [ "$staged" -gt 0 ]  && f+="${f:+ }${GRN}+${staged}${RST}"
+  [ "$stash" -gt 0 ]   && f+="${f:+ }${CYN}≡${stash}${RST}"
+  P=$f
 }
 
 part_venv() { [ -n "$VIRTUAL_ENV" ] && P="${CYN}${ICON_VENV}${VIRTUAL_ENV##*/}${RST}"; }

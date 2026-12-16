@@ -3,10 +3,10 @@
 A four-line status line for Claude Code.
 
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2) +120 -30
+Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x 🐍.venv | main ↑2 · *3 +1 ≡1 · +120 -30
 5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
-🐍.venv | ⏱ 1h12m @10:42PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
+⏱ 1h12m @10:42PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
 ```
 
 ## What it shows
@@ -14,10 +14,9 @@ Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2)
 **Line 1**
 - **Model**, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue. Suffixes like `(1M context)` are dropped, since the context size shows it.
 - **Context usage** as `NN% (Xk/Nk)`, with large windows shown as `1M`. The percent is colored by how close it is to auto-compact: green, then yellow within 20 points, orange within 10, and red within 5 or compacting. Claude Code doesn't send the compact point, so the script estimates it as the window minus `COMPACT_BUFFER_TOKENS` (45k, about 77% of a 200k window). Check the buffer in `/context` and adjust if needed; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is used instead when set.
-- **Location**: the path from the folder the session started in down to the current folder, like `Projects/secret-agents/.claude`. Outside that folder, the last two folders of the current directory (`~` for home). If Claude is working outside the project folder, `⌂ project` shows in orange. Then the git branch with:
-  - `*N` changed or untracked files, `+N` staged files, `≡N` stashes
-  - `↑N` commits ahead and `↓N` commits behind the upstream branch
-- **Lines changed** in the session (`+added -removed`, hidden until something changes).
+- **Location**: the path from the folder the session started in down to the current folder, like `Projects/secret-agents/.claude`. Outside that folder, the last two folders of the current directory (`~` for home), plus `⌂ project` in orange.
+- **Environment**: `⎇ name` when in a git worktree, `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
+- **Git**: the branch with `↑N` commits ahead and `↓N` behind the upstream, then `·` and the file state: `*N` changed or untracked files, `+N` staged files, `≡N` stashes (hidden when clean). Then `·` and the lines changed this session (`+added -removed`, hidden until something changes).
 
 **Lines 2–3**
 - Bars for the 5-hour and 7-day usage limits on a gray track: green below 70%, yellow from 70%, orange from 80%, red from 90%. They fill in eighths of a cell, so they move about every 0.6%.
@@ -27,9 +26,7 @@ Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2)
 - Until Claude Code sends usage-limit data (normally after the first reply), the bars show empty with `waiting for usage data`, so the status line keeps the same height.
 
 **Line 4**
-- **Environment**: `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
-- `⎇ name` when in a git worktree.
-- **Session**: elapsed time, `@time` the line was last drawn (it only redraws after activity), cost, burn rate per hour (after the first 5 minutes), effort level with 💭 when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), and the Claude Code version.
+- **Session**: elapsed time and `@time` the line was last drawn (it only redraws after activity), cost with the burn rate per hour (after the first 5 minutes), effort level with 💭 when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), and the Claude Code version.
 
 ## Install
 
@@ -75,12 +72,12 @@ Everything you'd tweak is in the **Settings** block at the top of the script.
 
 ```sh
 LINES=(
-  "dir git | model , version"
+  "dir branch | model , version"
   "limit_7d"
 )
 ```
 
-Available parts: `model`, `context`, `dir`, `project`, `git`, `venv`, `node`, `lines`, `worktree`, `time`, `cost`, `effort`, `style`, `vim`, `version`, `limit_5h`, `limit_7d`. To add your own, write a `part_<name>` function that sets `$P` (leave it empty to hide the part) and add `<name>` to `LINES`.
+Available parts: `model`, `context`, `dir`, `project`, `worktree`, `venv`, `node`, `branch`, `files`, `lines`, `time`, `cost`, `effort`, `style`, `vim`, `version`, `limit_5h`, `limit_7d`. To add your own, write a `part_<name>` function that sets `$P` (leave it empty to hide the part) and add `<name>` to `LINES`.
 
 **Other settings:**
 - `COMPACT_BUFFER_TOKENS`: the estimated auto-compact reserve (compare with `/context`).
