@@ -8,6 +8,8 @@ RED=$'\033[31m'; GRN=$'\033[32m'; YEL=$'\033[33m'; ORG=$'\033[38;5;208m'
 MAG=$'\033[35m'; CYN=$'\033[36m'; BLU=$'\033[34m'; FGRN=$'\033[38;5;71m'
 SEP=" ${DIM}|${RST} "
 TRACK=$'\033[48;5;237m'  # bar track: gray background behind the fill
+MARK=$'\033[38;5;252;48;5;237m'      # time marker on the empty track
+MARKFILL=$'\033[38;5;252m'           # time marker inside the fill
 
 # pct -> color (faint green <70, yellow >=70, orange >=80, red >=90)
 pct_color() {
@@ -105,35 +107,59 @@ out="$out$SEP$tail"
 printf '%s\n' "$out"
 
 # Progress bars
-bar() { # label pct resets_at fmt window_secs
+dur_fmt() { # secs -> 2d3h / 1h40m / 12m
+  local t=$1
+  if   [ "$t" -ge 86400 ]; then printf '%dd%dh' $((t/86400)) $(((t%86400)/3600))
+  elif [ "$t" -ge 3600 ];  then printf '%dh%dm' $((t/3600)) $(((t%3600)/60))
+  else printf '%dm' $((t/60)); fi
+}
+bar() { # label pct resets_at clock_fmt window_secs
   local label=$1 p=$2 rs=$3 fmt=$4 win=$5
   [ -z "$p" ] && return
   local pi; pi=$(printf '%.0f' "$p")
   local c; c=$(pct_color "$pi")
-  # 20 cells x 8 eighths: each step is 0.625%, so small changes still move the bar
-  local w=20 eighths
+  local now; now=$(date +%s)
+  local w=20
+
+  # Fill in eighths of a cell (0.625% steps); any usage above 0 shows a sliver
+  local eighths
   eighths=$(awk -v p="$p" 'BEGIN{e=int(p*160/100+0.5); if(e>160)e=160; if(p>0&&e<1)e=1; print e}')
-  local full=$((eighths/8)) part=$((eighths%8)) b="" i
+  local full=$((eighths/8)) part=$((eighths%8))
   local parts=("" "▏" "▎" "▍" "▌" "▋" "▊" "▉")
-  for ((i=0;i<full;i++)); do b+="█"; done
-  if [ $full -lt $w ]; then
-    b+="${parts[$part]:-}"; [ $part -gt 0 ] && i=$((full+1)) || i=$full
-    for ((;i<w;i++)); do b+=" "; done
+
+  # Time marker: where "now" sits in the window. Fill past it = using faster than time passes
+  local mark=-1 elapsed=0 left=0
+  if [ -n "$rs" ] && [ -n "$win" ]; then
+    left=$((rs - now)); elapsed=$((win - left))
+    [ "$elapsed" -gt 0 ] && [ "$left" -gt 0 ] && mark=$((elapsed * w / win))
   fi
+
+  local b="" i used_end=$full
+  [ $part -gt 0 ] && used_end=$((full+1))
+  for ((i=0;i<w;i++)); do
+    if   [ $i -lt $full ]; then
+      if [ $i -eq $mark ]; then b+="${MARKFILL}█${RST}${c}${TRACK}"; else b+="█"; fi
+    elif [ $i -eq $full ] && [ $part -gt 0 ]; then b+="${parts[$part]}"
+    elif [ $i -eq $mark ]; then b+="${MARK}│${RST}${c}${TRACK}"
+    else b+=" "; fi
+  done
+
   local r=""
-  [ -n "$rs" ] && r=" ${DIM}resets $(date -r "$rs" "+$fmt" 2>/dev/null)${RST}"
-  # Pace: time until 100% at current rate vs. time until reset
-  if [ -n "$win" ] && [ -n "$rs" ] && [ "$pi" -gt 0 ]; then
-    local now elapsed left
-    now=$(date +%s); elapsed=$((now - (rs - win))); left=$((rs - now))
-    if [ "$elapsed" -ge 300 ] && [ "$left" -gt 0 ]; then
+  if [ -n "$rs" ] && [ "$left" -gt 0 ]; then
+    r=" ${DIM}resets in $(dur_fmt $left) ($(date -r "$rs" "+$fmt" 2>/dev/null))${RST}"
+  fi
+
+  # Projection: usage at reset if the current rate holds
+  if [ "$mark" -ge 0 ] && [ "$elapsed" -ge 300 ] && [ "$pi" -gt 0 ]; then
+    local proj=$(( pi * win / elapsed ))
+    if [ $proj -ge 100 ]; then
       local eta=$(( (100-pi) * elapsed / pi ))
-      local et; if [ $eta -ge 3600 ]; then et="$((eta/3600))h$(((eta%3600)/60))m"; else et="$((eta/60))m"; fi
-      if [ $eta -lt $left ]; then r="$r ${RED}· ~${et} left at current pace${RST}"
-      else r="$r ${DIM}· on pace${RST}"; fi
+      r="$r ${RED}· limit in ~$(dur_fmt $eta) at this pace${RST}"
+    else
+      r="$r $(pct_color $proj)· ~${proj}% by reset${RST}"
     fi
   fi
   printf '%s %s%s%s %s%3s%%%s%s\n' "$label" "$c$TRACK" "$b" "$RST" "$c" "$pi" "$RST" "$r"
 }
 bar "5h" "$(j '.rate_limits.five_hour.used_percentage // empty')" "$(j '.rate_limits.five_hour.resets_at // empty')" "%-I:%M%p" 18000
-bar "7d" "$(j '.rate_limits.seven_day.used_percentage // empty')" "$(j '.rate_limits.seven_day.resets_at // empty')" "%a %-I:%M%p"
+bar "7d" "$(j '.rate_limits.seven_day.used_percentage // empty')" "$(j '.rate_limits.seven_day.resets_at // empty')" "%a %-I:%M%p" 604800

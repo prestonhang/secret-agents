@@ -4,8 +4,8 @@ A three-line status line for Claude Code.
 
 ```
 Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -30 | ⏱ 1h12m $1.23 ($1.02/h) · effort: high · v2.4.1 · style: Explanatory [I]
-5h ████████████░░░░░░░░  60% resets 12:15AM · ~1h40m left at current pace
-7d ██████████████████░░  91% resets Sat 9:05AM
+5h ████████████          60% resets in 2h30m (12:36AM) · limit in ~1h40m at this pace
+7d ██████████▎  │       51% resets in 2d4h (Thu 1:52AM) · ~74% by reset
 ```
 
 ## What it shows
@@ -21,8 +21,10 @@ Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -
 - **Session**: elapsed time, cost, burn rate per hour (after the first minute), effort level, Claude Code version, output style (hidden when default), and the vim mode (`[N]`/`[I]`).
 
 **Lines 2–3**
-- 20-character bars for the 5-hour and 7-day usage limits, each with a reset time and the same color scale.
-- The 5-hour bar adds a pace estimate: red `~X left at current pace` if you'd hit the limit before it resets, otherwise a dim `on pace`.
+- Bars for the 5-hour and 7-day usage limits on a gray track, using the same color scale. They fill in eighths of a cell, so they move about every 0.6%.
+- A light `│` marks how far through the window you are. If the fill is past it, you're using the limit faster than time is passing.
+- Each bar shows a countdown to the reset and the reset clock time.
+- A projection of usage at reset if the current rate holds (`~74% by reset`), or in red, `limit in ~X at this pace` if you'd run out first.
 - These bars only appear once Claude Code sends usage-limit data, normally after the first reply.
 
 ## Install
