@@ -1,0 +1,1 @@
+{"rate_limits":{"five_hour":{"used_percentage":10,"resets_at":"2099-01-01T00:00:00.000Z"},"seven_day":{"used_percentage":"12.4","resets_at":"not a time"}},"cost":{"total_lines_added":"7"}}

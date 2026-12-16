@@ -65,10 +65,20 @@ About 13 ms per refresh inside a git repo and 6 ms outside one. Each refresh sta
 
 ## Customizing
 
-- Colors are defined near the top of the script. The below-70% green is 256-color code `71`; try `77` for brighter or `65` for subtler.
-- Test changes without restarting Claude Code by piping sample JSON in:
+Everything you'd tweak is in the **Settings** block at the top of the script.
+
+**Layout.** `LINES` has one entry per output line. `|` separates groups, parts in a group are joined by a space, and a `,` before a part joins it with ` · ` instead. Empty parts disappear along with their separator. For example, to show only the folder and git state, then the model and version, then only the 7-day bar:
 
 ```sh
-echo '{"model":{"display_name":"Opus 5.5"},"workspace":{"current_dir":"'"$PWD"'"},"context_window":{"used_percentage":75,"context_window_size":200000,"total_input_tokens":150000}}' \
-  | bash .claude/statusline/statusline-command.sh
+LINES=(
+  "dir git | model , version"
+  "limit_7d"
+)
 ```
+
+Available parts: `model`, `context`, `dir`, `project`, `git`, `venv`, `node`, `lines`, `worktree`, `time`, `cost`, `effort`, `style`, `vim`, `version`, `limit_5h`, `limit_7d`. To add your own, write a `part_<name>` function that sets `$P` (leave it empty to hide the part) and add `<name>` to `LINES`.
+
+**Other settings:**
+- `COMPACT_BUFFER_TOKENS`: the estimated auto-compact reserve (compare with `/context`).
+- `USAGE_CUTOFFS` and `CONTEXT_ROOM_CUTOFFS`: where colors turn yellow, orange and red.
+- `BAR_WIDTH`, `BURN_AFTER_SECS`, the `ICON_*` symbols, and the colors. The below-70% green is 256-color code `71`; try `77` for brighter or `65` for subtler.
