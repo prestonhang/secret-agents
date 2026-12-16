@@ -189,5 +189,5 @@ bar() { # label pct resets_at clock_fmt window_secs
   fi
   printf '%s %s%s%s %s%3s%%%s%s\n' "$label" "$c$TRACK" "$b" "$RST" "$c" "$pi" "$RST" "$r"
 }
-bar "5h" "$rl5_pct" "$rl5_reset" "%-I:%M%p" 18000
+bar "5h" "$rl5_pct" "$rl5_reset" "%a %-I:%M%p" 18000
 bar "7d" "$rl7_pct" "$rl7_reset" "%a %-I:%M%p" 604800

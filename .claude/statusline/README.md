@@ -4,7 +4,7 @@ A three-line status line for Claude Code.
 
 ```
 Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -30 | ⏱ 1h12m $1.23 ($1.02/h) · effort high · v2.4.1 · style Explanatory [I]
-5h ████████████          60% resets in 2h30m  (12:36AM)     · limit in ~1h40m at this pace
+5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
 ```
 
