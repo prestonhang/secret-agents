@@ -7,8 +7,7 @@ This is where my agentic workflow setup and discoveries go: configs, scripts, pr
 | Path | What's in it |
 | --- | --- |
 | [`.claude/install.sh`](.claude/install.sh) | Links everything below into `~/.claude`, so this repo is the source of truth |
-| [`.claude/user/settings.json`](.claude/user/settings.json) | Global Claude Code settings: plugins, theme, status line, and notification hooks |
-| [`.claude/user/hooks/notify.sh`](.claude/user/hooks/notify.sh) | Notification sounds and banners. Permission prompt (~6 s): banner + Sosumi. Waiting for your reply (~60 s): one banner with the default notification sound. Task done: Funk, no banner. Claude Code's built-in banners are off (`preferredNotifChannel`), so this script makes every banner: Ghostty's own (click opens the tab), or a macOS banner in VS Code and Xcode (via `terminal-notifier` if installed). |
+| [`.claude/user/settings.json`](.claude/user/settings.json) | Global Claude Code settings: plugins, theme, and status line |
 | [`.claude/user/CLAUDE.md`](.claude/user/CLAUDE.md) | Global instructions Claude follows in every session |
 | [`.claude/statusline/`](.claude/statusline/) | A custom Claude Code status line covering model, context, git, cost and usage limits |
 
