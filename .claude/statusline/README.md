@@ -2,11 +2,22 @@
 
 A four-line status line for Claude Code.
 
+Every part showing: in a git worktree with all git states, a Python virtualenv, vim mode and a non-default output style:
+
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude | ⎇ feature-x · (feature-x *3 +1 ≡1 ↑2 ↓1) +120 -30 | venv .venv
-5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
-7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
-⏱ 1h12m @10:42PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
+Opus 5.5 | 41% (82k/200k) | my-app-feature/src | ⎇ my-app-feature · (feature *1 +1 ≡1 ↑2 ↓1) +120 -30 | venv .venv
+5h ████████████          60% resets in 2h30m  (Wed 2:11AM)  · limit in ~1h40m at this pace
+7d ██████████▎  │        51% resets in 2d4h   (Fri 4:28AM)  · ~74% by reset
+⏱ 1h12m @11:41PM · $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
+```
+
+Most sessions are shorter, since empty parts disappear:
+
+```
+Opus 5.5 | 29% (290k/1M) | Projects/secret-agents (main ↑2) +96 -1
+5h ██       │            10% resets in 2h44m  (Wed 2:00AM)  · ~22% by reset
+7d ▎            │         1% resets in 2d5h   (Fri 5:00AM)  · ~1% by reset
+⏱ 1h9m @11:15PM · $3.37 ($2.93/h) · effort medium 💭 · v2.1.345
 ```
 
 ## What it shows
@@ -59,7 +70,9 @@ The live status line runs straight from this repo, so a broken edit breaks it ri
 .claude/statusline/test.sh -v   # also print each rendered status line
 ```
 
-It runs the script on each `test/fixtures/*.json` and checks it exits cleanly, prints nothing to stderr, prints exactly 3 lines, and contains each line of the matching `.expect` file (a line starting with `@RED@` must be red). In fixtures, `@REPO@` becomes the repo path and `resets_in` (seconds from now) becomes a real `resets_at`.
+It runs the script on each `test/fixtures/*.json` and checks it exits cleanly, prints nothing to stderr, prints exactly 4 lines, and contains each line of the matching `.expect` file. In `.expect` files, `@RED@text` and `@GRN@text` must appear in that color, and `@NOT@text` must not appear.
+
+In fixtures, `@REPO@` becomes the repo path, `resets_in` (seconds from now) becomes a real `resets_at`, and `"_env": {"VAR": "value"}` sets environment variables for that run. `VIRTUAL_ENV` and `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` from your own shell are cleared, so they can't change results.
 
 ## Speed
 

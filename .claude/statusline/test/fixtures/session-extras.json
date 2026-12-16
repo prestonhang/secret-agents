@@ -1,0 +1,4 @@
+{"model":{"display_name":"Haiku 5.5"},"effort":{"level":"low"},"thinking":{"enabled":true},
+ "output_style":{"name":"Learning"},"vim":{"mode":"NORMAL"},"version":"2.1.345",
+ "cost":{"total_cost_usd":1,"total_duration_ms":600000},
+ "workspace":{"current_dir":"/tmp"},"_env":{"VIRTUAL_ENV":"/x/my-env"}}

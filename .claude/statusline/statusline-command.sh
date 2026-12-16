@@ -152,6 +152,7 @@ part_context() {
 }
 
 part_dir() { # session folder down to the current folder; outside it, the last two folders
+  [ -z "$cwd" ] && return
   if [ -n "$proj_dir" ] && [ "$proj_dir" != / ]; then
     case "$cwd" in
       "$proj_dir"|"$proj_dir"/*) P="${BLU}${proj_dir##*/}${cwd#"$proj_dir"}${RST}"; return ;;
@@ -227,7 +228,7 @@ part_time() { # session length, and "@time" = when the line was drawn (it only r
 
 part_cost() {
   P="\$${cost_s}"
-  [ -n "$burn" ] && P+=" ${DIM}(\$${burn}/h)${RST}"
+  [ -n "$burn" ] && [ "$cost_s" != 0.00 ] && P+=" ${DIM}(\$${burn}/h)${RST}"
 }
 
 part_effort() { # effort level, with an icon when extended thinking is on
