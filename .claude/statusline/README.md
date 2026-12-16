@@ -31,9 +31,13 @@ Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -
 
 Requires `jq` and `git`.
 
+Link the script from this repo, so the repo stays the source of truth and edits take effect on the next refresh:
+
 ```sh
-cp .claude/statusline/statusline-command.sh ~/.claude/statusline-command.sh
+ln -sf "$PWD/.claude/statusline/statusline-command.sh" ~/.claude/statusline-command.sh
 ```
+
+Run it from the repo root. To use a fixed copy instead, `cp` the file rather than linking it.
 
 Then add this to `~/.claude/settings.json`:
 
