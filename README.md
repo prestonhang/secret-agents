@@ -9,7 +9,7 @@ This is where my agentic workflow setup and discoveries go: configs, scripts, pr
 | [`.claude/install.sh`](.claude/install.sh) | Links everything below into `~/.claude`, so this repo is the source of truth |
 | [`.claude/user/settings.json`](.claude/user/settings.json) | Global Claude Code settings: plugins, theme, status line, hooks |
 | [`.claude/user/CLAUDE.md`](.claude/user/CLAUDE.md) | Global instructions Claude follows in every session |
-| [`.claude/user/hooks/notify.sh`](.claude/user/hooks/notify.sh) | macOS notification when Claude needs you or has finished |
+| [`.claude/user/hooks/notify.sh`](.claude/user/hooks/notify.sh) | Desktop notification when Claude needs you or has finished: through Ghostty when running in it, otherwise AppleScript |
 | [`.claude/statusline/`](.claude/statusline/) | A custom Claude Code status line covering model, context, git, cost and usage limits |
 
 ## Install
