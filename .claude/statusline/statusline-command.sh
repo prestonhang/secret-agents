@@ -9,8 +9,8 @@
 # a space, or by " · " when a "," comes before the part. Empty parts disappear along with
 # their separator. Each part is a part_<name> function below.
 LINES=(
-  "model | context | dir project git"
-  "venv node lines worktree | time cost , effort , style vim , version"
+  "model | context | dir project git lines"
+  "venv node worktree | time cost , effort , style vim , version"
   "limit_5h"
   "limit_7d"
 )

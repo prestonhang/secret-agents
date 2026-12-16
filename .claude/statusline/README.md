@@ -3,8 +3,8 @@
 A four-line status line for Claude Code.
 
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2)
-🐍.venv +120 -30 | ⏱ 1h12m @10:42PM $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
+Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2) +120 -30
+🐍.venv | ⏱ 1h12m @10:42PM $1.23 ($1.02/h) · effort high 💭 · style Explanatory [I] · v2.1.345
 5h ████████████          60% resets in 2h30m  (Wed 12:36AM) · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
 ```
@@ -17,10 +17,11 @@ Opus 5.5 | 41% (82k/200k) | Projects/secret-agents/.claude (main*3 +1 ≡1 ↑2)
 - **Location**: the path from the folder the session started in down to the current folder, like `Projects/secret-agents/.claude`. Outside that folder, the last two folders of the current directory (`~` for home). If Claude is working outside the project folder, `⌂ project` shows in orange. Then the git branch with:
   - `*N` changed or untracked files, `+N` staged files, `≡N` stashes
   - `↑N` commits ahead and `↓N` commits behind the upstream branch
+- **Lines changed** in the session (`+added -removed`, hidden until something changes).
 
 **Line 2**
 - **Environment**: `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
-- **Lines changed** in the session (`+added -removed`, hidden until something changes), and `⎇ name` when in a git worktree.
+- `⎇ name` when in a git worktree.
 - **Session**: elapsed time, `@time` the line was last drawn (it only redraws after activity), cost, burn rate per hour (after the first 5 minutes), effort level with 💭 when extended thinking is on, output style (hidden when default), the vim mode (`[N]`/`[I]`), and the Claude Code version.
 
 **Lines 3–4**
