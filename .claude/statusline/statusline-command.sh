@@ -3,7 +3,7 @@
 input=$(cat)
 
 # Defaults in case the input is missing or malformed
-model="?" model_id="" ctx_pct="" ctx_size=0 cwd="" dur_ms=0 cost=0 add=0 del=0
+model="?" model_id="" ctx_pct="" ctx_size=0 cwd="" proj_dir="" dur_ms=0 cost=0 add=0 del=0
 wt="" eff="" ver="" os_name="" vim="" rl5_pct="" rl5_reset="" rl7_pct="" rl7_reset=""
 
 # Read every field in one jq pass
@@ -14,6 +14,7 @@ eval "$(jq -r '
   "ctx_pct=\(.context_window.used_percentage // "" | s)",
   "ctx_size=\(.context_window.context_window_size // 0 | s)",
   "cwd=\(.workspace.current_dir // .cwd // "" | s)",
+  "proj_dir=\(.workspace.project_dir // "" | s)",
   "dur_ms=\(.cost.total_duration_ms // 0 | floor | s)",
   "cost=\(.cost.total_cost_usd // 0 | s)",
   "add=\(.cost.total_lines_added // 0 | s)",
@@ -64,9 +65,24 @@ case "$(printf '%s %s' "$model_id" "$model" | tr 'A-Z' 'a-z')" in
 esac
 out="${mc}${model}${RST}"
 
-# Context usage: tokens derived from the percent so both always agree
+# Context usage, colored by distance to auto-compact (red = compacting or about to).
+# Claude Code doesn't send the compact point, so it's estimated: the window minus a
+# reserved buffer (check yours with /context). CLAUDE_AUTOCOMPACT_PCT_OVERRIDE wins if set.
+COMPACT_BUFFER_TOKENS=45000
 pi=$(printf '%.0f' "${ctx_pct:-0}" 2>/dev/null || echo 0)
-ctx="$(pct_color "$pi")${pi}%${RST}"
+if [ -n "$CLAUDE_AUTOCOMPACT_PCT_OVERRIDE" ]; then
+  compact_at=${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE%.*}
+elif [ "${ctx_size%.*}" -gt "$COMPACT_BUFFER_TOKENS" ] 2>/dev/null; then
+  compact_at=$(( 100 - COMPACT_BUFFER_TOKENS * 100 / ${ctx_size%.*} ))
+else
+  compact_at=80
+fi
+room=$(( compact_at - pi ))  # percentage points left before compacting
+if   [ $room -le 5 ];  then cc=$RED
+elif [ $room -le 10 ]; then cc=$ORG
+elif [ $room -le 20 ]; then cc=$YEL
+else cc=$FGRN; fi
+ctx="${cc}${pi}%${RST}"
 if [ "${ctx_size%.*}" -gt 0 ] 2>/dev/null; then
   used=$(awk -v p="${ctx_pct:-0}" -v s="$ctx_size" 'BEGIN{printf "%d", p*s/100}')
   ctx="$ctx ${DIM}($(tok_fmt "$used")/$(tok_fmt "$ctx_size"))${RST}"
@@ -81,8 +97,13 @@ case "$cwd" in
 esac
 loc="${BLU}${d}${RST}"
 
+# Project folder, shown only when Claude is working outside it
+if [ -n "$proj_dir" ] && [ -n "$cwd" ] && [ "$cwd" != "$proj_dir" ] && [ "${cwd#"$proj_dir"/}" = "$cwd" ]; then
+  loc="$loc ${ORG}⌂ $(basename "$proj_dir")${RST}"
+fi
+
 # Git: one status call gives branch, ahead/behind, stashes and file states
-if [ -n "$cwd" ] && gd=$(git --no-optional-locks -C "$cwd" rev-parse --git-dir --git-common-dir --show-toplevel 2>/dev/null); then
+if [ -n "$cwd" ] && gd=$(git --no-optional-locks -C "$cwd" rev-parse --path-format=absolute --git-dir --git-common-dir --show-toplevel 2>/dev/null); then
   { read -r git_dir; read -r git_common; read -r git_top; } <<<"$gd"
   [ -z "$wt" ] && [ "$git_dir" != "$git_common" ] && wt=$(basename "$git_top")
   eval "$(git --no-optional-locks -C "$cwd" status --porcelain=v2 --branch --show-stash 2>/dev/null | awk '
@@ -121,12 +142,12 @@ fi
 [ -n "$wt" ] && loc="$loc ${MAG}⎇ ${wt}${RST}"
 out="$out$SEP$loc"
 
-# Session: time, cost, burn rate (after 5 min, when it has settled), effort, version, style, vim
+# Session: time, cost, burn rate (after 5 min, when it has settled), effort, style, vim
 dur_s=$(( ${dur_ms:-0} / 1000 ))
-tail="${DIM}⏱ $(dur_fmt "$dur_s")${RST} $(printf '$%.2f' "$cost")"
+# "@time" = when these numbers were drawn; the line only redraws after activity
+tail="${DIM}⏱ $(dur_fmt "$dur_s") @$(date '+%-I:%M%p')${RST} $(printf '$%.2f' "$cost")"
 [ "$dur_s" -ge 300 ] && tail="$tail ${DIM}($(awk -v c="$cost" -v s="$dur_s" 'BEGIN{printf "$%.2f/h", c*3600/s}'))${RST}"
 [ -n "$eff" ] && tail="$tail${DOT}${DIM}effort${RST} $eff"
-[ -n "$ver" ] && tail="$tail${DOT}${DIM}v${ver}${RST}"
 [ -n "$os_name" ] && [ "$os_name" != "default" ] && tail="$tail${DOT}${DIM}style${RST} ${os_name}"
 case "$vim" in NORMAL) tail="$tail ${BLU}[N]${RST}" ;; INSERT) tail="$tail ${GRN}[I]${RST}" ;; esac
 out="$out$SEP$tail"
@@ -191,3 +212,6 @@ bar() { # label pct resets_at clock_fmt window_secs
 }
 bar "5h" "$rl5_pct" "$rl5_reset" "%a %-I:%M%p" 18000
 bar "7d" "$rl7_pct" "$rl7_reset" "%a %-I:%M%p" 604800
+
+# Claude Code version, below the bars
+[ -n "$ver" ] && printf '%sClaude Code v%s%s\n' "$DIM" "$ver" "$RST"
