@@ -1,17 +1,43 @@
 #!/bin/bash
 # Claude Code status line
 input=$(cat)
-j() { echo "$input" | jq -r "$1" 2>/dev/null; }
+
+# Defaults in case the input is missing or malformed
+model="?" model_id="" ctx_pct="" ctx_size=0 cwd="" dur_ms=0 cost=0 add=0 del=0
+wt="" eff="" ver="" os_name="" vim="" rl5_pct="" rl5_reset="" rl7_pct="" rl7_reset=""
+
+# Read every field in one jq pass
+eval "$(jq -r '
+  def s: tostring | @sh;
+  "model=\(.model.display_name // "?" | s)",
+  "model_id=\(.model.id // "" | s)",
+  "ctx_pct=\(.context_window.used_percentage // "" | s)",
+  "ctx_size=\(.context_window.context_window_size // 0 | s)",
+  "cwd=\(.workspace.current_dir // .cwd // "" | s)",
+  "dur_ms=\(.cost.total_duration_ms // 0 | floor | s)",
+  "cost=\(.cost.total_cost_usd // 0 | s)",
+  "add=\(.cost.total_lines_added // 0 | s)",
+  "del=\(.cost.total_lines_removed // 0 | s)",
+  "wt=\(.worktree.name // .workspace.git_worktree // "" | s)",
+  "eff=\(.effort.level // "" | s)",
+  "ver=\(.version // "" | s)",
+  "os_name=\(.output_style.name // "" | s)",
+  "vim=\(.vim.mode // "" | s)",
+  "rl5_pct=\(.rate_limits.five_hour.used_percentage // "" | s)",
+  "rl5_reset=\(.rate_limits.five_hour.resets_at // "" | s)",
+  "rl7_pct=\(.rate_limits.seven_day.used_percentage // "" | s)",
+  "rl7_reset=\(.rate_limits.seven_day.resets_at // "" | s)"
+' <<<"$input" 2>/dev/null)"
 
 RST=$'\033[0m'; DIM=$'\033[2m'
 RED=$'\033[31m'; GRN=$'\033[32m'; YEL=$'\033[33m'; ORG=$'\033[38;5;208m'
 MAG=$'\033[35m'; CYN=$'\033[36m'; BLU=$'\033[34m'; FGRN=$'\033[38;5;71m'
-SEP=" ${DIM}|${RST} "
-TRACK=$'\033[48;5;237m'  # bar track: gray background behind the fill
+SEP=" ${DIM}|${RST} "; DOT=" ${DIM}·${RST} "
+TRACK=$'\033[48;5;237m'              # bar track: gray background behind the fill
 MARK=$'\033[38;5;252;48;5;237m'      # time marker on the empty track
 MARKFILL=$'\033[38;5;252m'           # time marker inside the fill
 
-# pct -> color (faint green <70, yellow >=70, orange >=80, red >=90)
+# pct -> color (green <70, yellow >=70, orange >=80, red >=90)
 pct_color() {
   local p=${1%.*}; p=${p:-0}
   if   [ "$p" -ge 90 ]; then printf '%s' "$RED"
@@ -19,54 +45,65 @@ pct_color() {
   elif [ "$p" -ge 70 ]; then printf '%s' "$YEL"
   else printf '%s' "$FGRN"; fi
 }
+dur_fmt() { # secs -> 2d3h / 1h40m / 12m
+  local t=$1
+  if   [ "$t" -ge 86400 ]; then printf '%dd%dh' $((t/86400)) $(((t%86400)/3600))
+  elif [ "$t" -ge 3600 ];  then printf '%dh%dm' $((t/3600)) $(((t%3600)/60))
+  else printf '%dm' $((t/60)); fi
+}
+tok_fmt() { # tokens -> 82k / 1M / 1.5M
+  awk -v t="$1" 'BEGIN{ if (t>=1000000) { m=t/1000000; if (m==int(m)) printf "%dM", m; else printf "%.1fM", m } else printf "%dk", t/1000 }'
+}
 
 # Model, colored by family
-model=$(j '.model.display_name // "?"')
-mid=$(j '.model.id // ""' | tr 'A-Z' 'a-z')
-case "$mid$model" in
-  *opus*|*Opus*)     mc=$MAG ;;
-  *sonnet*|*Sonnet*) mc=$CYN ;;
-  *haiku*|*Haiku*)   mc=$GRN ;;
-  *)                 mc=$BLU ;;
+case "$(printf '%s %s' "$model_id" "$model" | tr 'A-Z' 'a-z')" in
+  *opus*)   mc=$MAG ;;
+  *sonnet*) mc=$CYN ;;
+  *haiku*)  mc=$GRN ;;
+  *)        mc=$BLU ;;
 esac
 out="${mc}${model}${RST}"
 
-# Context usage
-size=$(j '.context_window.context_window_size // 0')
-used_tok=$(j '.context_window.total_input_tokens // 0')
-pct=$(j '.context_window.used_percentage // empty')
-if [ -n "$pct" ]; then
-  pi=$(printf '%.0f' "$pct")
-  c=$(pct_color "$pi")
-  out="$out$SEP${c}${pi}%${RST} ${DIM}($((used_tok/1000))k/$((size/1000))k)${RST}"
-else
-  out="$out$SEP${FGRN}0%${RST} ${DIM}(0k/$((size/1000))k)${RST}"
+# Context usage: tokens derived from the percent so both always agree
+pi=$(printf '%.0f' "${ctx_pct:-0}" 2>/dev/null || echo 0)
+ctx="$(pct_color "$pi")${pi}%${RST}"
+if [ "${ctx_size%.*}" -gt 0 ] 2>/dev/null; then
+  used=$(awk -v p="${ctx_pct:-0}" -v s="$ctx_size" 'BEGIN{printf "%d", p*s/100}')
+  ctx="$ctx ${DIM}($(tok_fmt "$used")/$(tok_fmt "$ctx_size"))${RST}"
 fi
+out="$out$SEP$ctx"
 
-# Directory (last two components)
-cwd=$(j '.workspace.current_dir // .cwd // ""')
-d=$(echo "$cwd" | awk -F/ '{n=NF; if(n>=2 && $(n-1)!="") print $(n-1)"/"$n; else print $n}')
+# Directory: last two components, ~ for home
+case "$cwd" in
+  "$HOME") d="~" ;;
+  "$HOME"/*) rel=${cwd#"$HOME"/}; case "$rel" in */*) d="${rel%/*}"; d="${d##*/}/${rel##*/}" ;; *) d="~/$rel" ;; esac ;;
+  *) d=$(awk -F/ '{n=NF; if(n>=2 && $(n-1)!="") print $(n-1)"/"$n; else print "/"$n}' <<<"$cwd") ;;
+esac
 loc="${BLU}${d}${RST}"
 
-# Git branch + ahead/behind
-if [ -n "$cwd" ] && git --no-optional-locks -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
-  br=$(git --no-optional-locks -C "$cwd" symbolic-ref --short HEAD 2>/dev/null || git --no-optional-locks -C "$cwd" rev-parse --short HEAD 2>/dev/null)
-  ab=$(git --no-optional-locks -C "$cwd" rev-list --left-right --count '@{u}...HEAD' 2>/dev/null)
-  behind=${ab%%[[:space:]]*}; ahead=${ab##*[[:space:]]}
-  g="$br"
-  # Dirty state: *changed +staged ≡stashes
-  st=$(git --no-optional-locks -C "$cwd" status --porcelain 2>/dev/null)
-  if [ -n "$st" ]; then
-    staged=$(printf '%s\n' "$st" | grep -c '^[MADRC]')
-    changed=$(printf '%s\n' "$st" | grep -c '^.[MD?]')
-    [ "$changed" -gt 0 ] && g="$g${RED}*${changed}${RST}"
-    [ "$staged" -gt 0 ] && g="$g ${GRN}+${staged}${RST}"
-  fi
-  stash=$(git --no-optional-locks -C "$cwd" stash list 2>/dev/null | wc -l | tr -d ' ')
-  [ "${stash:-0}" -gt 0 ] && g="$g ${CYN}≡${stash}${RST}"
-  [ -n "$ab" ] && [ "${ahead:-0}" -gt 0 ] && g="$g ${GRN}↑${ahead}${RST}"
-  [ -n "$ab" ] && [ "${behind:-0}" -gt 0 ] && g="$g ${RED}↓${behind}${RST}"
-  loc="$loc ${DIM}(${RST}${YEL}${g}${RST}${DIM})${RST}"
+# Git: one status call gives branch, ahead/behind, stashes and file states
+if [ -n "$cwd" ] && gd=$(git --no-optional-locks -C "$cwd" rev-parse --git-dir --git-common-dir --show-toplevel 2>/dev/null); then
+  { read -r git_dir; read -r git_common; read -r git_top; } <<<"$gd"
+  [ -z "$wt" ] && [ "$git_dir" != "$git_common" ] && wt=$(basename "$git_top")
+  eval "$(git --no-optional-locks -C "$cwd" status --porcelain=v2 --branch --show-stash 2>/dev/null | awk '
+    /^# branch.oid /  { oid=substr($3,1,7) }
+    /^# branch.head / { head=$3 }
+    /^# branch.ab /   { ahead=substr($3,2); behind=substr($4,2) }
+    /^# stash /       { stash=$3 }
+    /^[12] /          { x=substr($2,1,1); y=substr($2,2,1); if (x!=".") staged++; if (y!=".") changed++ }
+    /^u /             { changed++ }
+    /^\? /            { changed++ }
+    END {
+      if (head=="(detached)") head=oid
+      printf "br=%s ahead=%d behind=%d stash=%d staged=%d changed=%d\n", head, ahead, behind, stash, staged, changed
+    }')"
+  g="${YEL}${br}${RST}"
+  [ "$changed" -gt 0 ] && g="$g${RED}*${changed}${RST}"
+  [ "$staged" -gt 0 ]  && g="$g ${GRN}+${staged}${RST}"
+  [ "$stash" -gt 0 ]   && g="$g ${CYN}≡${stash}${RST}"
+  [ "$ahead" -gt 0 ]   && g="$g ${GRN}↑${ahead}${RST}"
+  [ "$behind" -gt 0 ]  && g="$g ${RED}↓${behind}${RST}"
+  loc="$loc ${DIM}(${RST}${g}${DIM})${RST}"
 fi
 
 # Python venv / Node version
@@ -75,44 +112,28 @@ if [ -f "$cwd/package.json" ] && command -v node >/dev/null; then
   loc="$loc ${GRN}⬢$(node -v 2>/dev/null)${RST}"
 fi
 
-# Session duration
-dur_ms=$(j '.cost.total_duration_ms // 0'); dur_ms=${dur_ms%.*}
-dur_s=$((dur_ms/1000))
-if [ "$dur_s" -ge 3600 ]; then dur="$((dur_s/3600))h$(((dur_s%3600)/60))m"; else dur="$((dur_s/60))m"; fi
-
-# Lines changed
-add=$(j '.cost.total_lines_added // 0'); del=$(j '.cost.total_lines_removed // 0')
-loc="$loc ${GRN}+${add}${RST} ${RED}-${del}${RST}"
+# Lines changed (hidden until something changes)
+if [ "$add" != 0 ] || [ "$del" != 0 ]; then
+  loc="$loc ${GRN}+${add}${RST} ${RED}-${del}${RST}"
+fi
 
 # Worktree
-wt=$(j '.worktree.name // .workspace.git_worktree // empty')
-[ -n "$wt" ] && loc="$loc ${MAG}⎇ wt:${wt}${RST}"
+[ -n "$wt" ] && loc="$loc ${MAG}⎇ ${wt}${RST}"
 out="$out$SEP$loc"
 
-# Cost + effort
-cost=$(j '.cost.total_cost_usd // 0')
-tail="${DIM}⏱ ${dur}${RST} $(printf '$%.2f' "$cost")"
-if [ "$dur_s" -ge 60 ]; then
-  tail="$tail ${DIM}($(awk -v c="$cost" -v s="$dur_s" 'BEGIN{printf "$%.2f/h", c*3600/s}'))${RST}"
-fi
-eff=$(j '.effort.level // empty')
-[ -n "$eff" ] && tail="$tail ${DIM}·${RST} effort: $eff"
-ver=$(j '.version // empty'); [ -n "$ver" ] && tail="$tail ${DIM}· v${ver}${RST}"
-os_name=$(j '.output_style.name // empty')
-[ -n "$os_name" ] && [ "$os_name" != "default" ] && tail="$tail ${DIM}· style: ${os_name}${RST}"
-vim=$(j '.vim.mode // empty')
+# Session: time, cost, burn rate (after 5 min, when it has settled), effort, version, style, vim
+dur_s=$(( ${dur_ms:-0} / 1000 ))
+tail="${DIM}⏱ $(dur_fmt "$dur_s")${RST} $(printf '$%.2f' "$cost")"
+[ "$dur_s" -ge 300 ] && tail="$tail ${DIM}($(awk -v c="$cost" -v s="$dur_s" 'BEGIN{printf "$%.2f/h", c*3600/s}'))${RST}"
+[ -n "$eff" ] && tail="$tail${DOT}${DIM}effort${RST} $eff"
+[ -n "$ver" ] && tail="$tail${DOT}${DIM}v${ver}${RST}"
+[ -n "$os_name" ] && [ "$os_name" != "default" ] && tail="$tail${DOT}${DIM}style${RST} ${os_name}"
 case "$vim" in NORMAL) tail="$tail ${BLU}[N]${RST}" ;; INSERT) tail="$tail ${GRN}[I]${RST}" ;; esac
 out="$out$SEP$tail"
 
 printf '%s\n' "$out"
 
 # Progress bars
-dur_fmt() { # secs -> 2d3h / 1h40m / 12m
-  local t=$1
-  if   [ "$t" -ge 86400 ]; then printf '%dd%dh' $((t/86400)) $(((t%86400)/3600))
-  elif [ "$t" -ge 3600 ];  then printf '%dh%dm' $((t/3600)) $(((t%3600)/60))
-  else printf '%dm' $((t/60)); fi
-}
 bar() { # label pct resets_at clock_fmt window_secs
   local label=$1 p=$2 rs=$3 fmt=$4 win=$5
   [ -z "$p" ] && return
@@ -168,5 +189,5 @@ bar() { # label pct resets_at clock_fmt window_secs
   fi
   printf '%s %s%s%s %s%3s%%%s%s\n' "$label" "$c$TRACK" "$b" "$RST" "$c" "$pi" "$RST" "$r"
 }
-bar "5h" "$(j '.rate_limits.five_hour.used_percentage // empty')" "$(j '.rate_limits.five_hour.resets_at // empty')" "%-I:%M%p" 18000
-bar "7d" "$(j '.rate_limits.seven_day.used_percentage // empty')" "$(j '.rate_limits.seven_day.resets_at // empty')" "%a %-I:%M%p" 604800
+bar "5h" "$rl5_pct" "$rl5_reset" "%-I:%M%p" 18000
+bar "7d" "$rl7_pct" "$rl7_reset" "%a %-I:%M%p" 604800

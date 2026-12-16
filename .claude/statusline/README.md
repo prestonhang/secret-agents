@@ -3,7 +3,7 @@
 A three-line status line for Claude Code.
 
 ```
-Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -30 | ⏱ 1h12m $1.23 ($1.02/h) · effort: high · v2.4.1 · style: Explanatory [I]
+Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -30 | ⏱ 1h12m $1.23 ($1.02/h) · effort high · v2.4.1 · style Explanatory [I]
 5h ████████████          60% resets in 2h30m  (12:36AM)     · limit in ~1h40m at this pace
 7d ██████████▎  │        51% resets in 2d4h   (Thu 1:52AM)  · ~74% by reset
 ```
@@ -12,13 +12,13 @@ Opus 5.5 | 41% (82k/200k) | Projects/repo (main*3 +1 ≡1) ↑2 🐍.venv +120 -
 
 **Line 1**
 - **Model**, colored by family: Opus magenta, Sonnet cyan, Haiku green, others blue.
-- **Context usage** as `NN% (Xk/Nk)`. Usage percents use one color scale: green below 70%, yellow from 70%, orange from 80%, red from 90%.
-- **Location**: the last two folders of the current directory, then the git branch with:
+- **Context usage** as `NN% (Xk/Nk)`, with large windows shown as `1M`. Usage percents use one color scale: green below 70%, yellow from 70%, orange from 80%, red from 90%.
+- **Location**: the last two folders of the current directory (`~` for home), then the git branch with:
   - `*N` changed or untracked files, `+N` staged files, `≡N` stashes
   - `↑N` commits ahead and `↓N` commits behind the upstream branch
 - **Environment**: `🐍name` for an active Python virtualenv, and `⬢vX` for the Node version when the folder has a `package.json`.
-- **Lines changed** in the session (`+added -removed`), and `⎇ wt:name` when in a worktree.
-- **Session**: elapsed time, cost, burn rate per hour (after the first minute), effort level, Claude Code version, output style (hidden when default), and the vim mode (`[N]`/`[I]`).
+- **Lines changed** in the session (`+added -removed`, hidden until something changes), and `⎇ name` when in a git worktree.
+- **Session**: elapsed time, cost, burn rate per hour (after the first 5 minutes), effort level, Claude Code version, output style (hidden when default), and the vim mode (`[N]`/`[I]`).
 
 **Lines 2–3**
 - Bars for the 5-hour and 7-day usage limits on a gray track, using the same color scale. They fill in eighths of a cell, so they move about every 0.6%.
