@@ -9,8 +9,8 @@ check=0; [ "$1" = "--check" ] && check=1
 
 # repo path (relative to this folder) -> path in ~/.claude
 LINKS=(
-  "user/settings.json:settings.json"
-  "user/CLAUDE.md:CLAUDE.md"
+  "settings.json:settings.json"
+  "CLAUDE.md:CLAUDE.md"
   "statusline/statusline-command.sh:statusline-command.sh"
 )
 
