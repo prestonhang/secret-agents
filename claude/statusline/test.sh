@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run the status line on saved sample inputs and check the output.
-# Usage: .claude/statusline/test.sh [-v]   (-v prints each rendered status line)
+# Usage: claude/statusline/test.sh [-v]   (-v prints each rendered status line)
 # In a <name>.expect file, each line must appear in the output; @RED@text must appear in
 # red, @GRN@text in green, and @NOT@text must not appear. See the README for the fixture format.
 here=$(cd "$(dirname "$0")" && pwd)

@@ -81,7 +81,7 @@ Requires `jq` and `git`.
 Link the script from this repo, so the repo stays the source of truth and edits take effect on the next refresh:
 
 ```sh
-ln -sf "$PWD/.claude/statusline/statusline-command.sh" ~/.claude/statusline-command.sh
+ln -sf "$PWD/claude/statusline/statusline-command.sh" ~/.claude/statusline-command.sh
 ```
 
 Run it from the repo root. To use a fixed copy instead, `cp` the file rather than linking it.
@@ -100,8 +100,8 @@ Then add this to `~/.claude/settings.json`:
 The live status line runs straight from this repo, so a broken edit breaks it right away. Check changes first:
 
 ```sh
-.claude/statusline/test.sh      # PASS/FAIL per sample input, with run time
-.claude/statusline/test.sh -v   # also print each rendered status line
+claude/statusline/test.sh      # PASS/FAIL per sample input, with run time
+claude/statusline/test.sh -v   # also print each rendered status line
 ```
 
 It runs the script on each `test/fixtures/*.json` and checks it exits cleanly, prints nothing to stderr, prints exactly 4 lines, and contains each line of the matching `.expect` file. In `.expect` files, `@RED@text` and `@GRN@text` must appear in that color, and `@NOT@text` must not appear.

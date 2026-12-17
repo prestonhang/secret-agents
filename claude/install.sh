@@ -1,7 +1,7 @@
 #!/bin/bash
 # Link this repo's Claude Code setup into ~/.claude, so the repo is the source of truth.
-#   .claude/install.sh           create or fix the links (existing files are backed up first)
-#   .claude/install.sh --check   only report each link's state; changes nothing
+#   claude/install.sh           create or fix the links (existing files are backed up first)
+#   claude/install.sh --check   only report each link's state; changes nothing
 here=$(cd "$(dirname "$0")" && pwd)
 home=${CLAUDE_HOME:-$HOME/.claude}
 backup="$home/secret-agents-backups/$(date +%Y%m%d-%H%M%S)"
@@ -33,5 +33,5 @@ for pair in "${LINKS[@]}"; do
   fi
   ln -s "$src" "$dst" && printf '%slinked%s   %s -> %s\n' "$GRN" "$RST" "$name" "$src"
 done
-[ $check -eq 1 ] && [ $problems -eq 1 ] && echo "Run .claude/install.sh to fix."
+[ $check -eq 1 ] && [ $problems -eq 1 ] && echo "Run claude/install.sh to fix."
 exit $problems

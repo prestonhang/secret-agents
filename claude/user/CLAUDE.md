@@ -22,5 +22,5 @@
 - Ask before pushing, unless I've said to push.
 
 ## My setup
-- My Claude Code setup lives in the `secret-agents` repo (`~/Documents/Projects/secret-agents`). Files in `~/.claude` (settings, this file, hooks, the status line) are links into that repo, so edit them there and keep its READMEs up to date.
+- My Claude Code setup lives in the `secret-agents` repo (`~/Documents/Workspace/secret-agents`). Files in `~/.claude` (settings, this file, the status line) are links into that repo, so edit them there and keep its READMEs up to date.
 - Scripts that run often (status line, hooks) should stay fast: avoid starting extra processes.
